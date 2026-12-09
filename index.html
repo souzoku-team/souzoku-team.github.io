@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>相続対策チーム 相談フォーム</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <style>
+    :root {
+      color: #0B2545;
+      background: #fff;
+      font: 16px/1.65 system-ui, -apple-system, sans-serif;
+      --navy: #0B2545;
+      --border: #78889c;
+      --muted: #46576d;
+      --error: #a82022;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body, h1, h2, p { margin: 0; }
+    header { background: var(--navy); color: #fff; }
+    h1, main { max-width: 720px; margin-inline: auto; padding-inline: 20px; }
+    h1 { padding-block: 15px; font-size: 21px; }
+    h2 { font-size: 18px; }
+    main { padding-block: 24px 40px; }
+    .intro { margin-bottom: 28px; }
+    fieldset { padding: 0; border: 0; margin: 0; min-inline-size: 0; }
+    .question, .materials { margin-bottom: 24px; }
+    legend, .question > label { display: block; font-weight: 650; padding: 0; margin-bottom: 5px; }
+    small, .help, .file-size { font-size: 16px; color: var(--muted); }
+    .help { margin-bottom: 6px; }
+    .required, .error { color: var(--error); }
+    .required { font-size: 14px; font-weight: 550; margin-inline-start: 8px; }
+    input, textarea, select, button { font: inherit; }
+    input[type=text], input[type=email], input[type=tel], textarea, select {
+      display: block; width: 100%; padding: 9px 11px; min-height: 46px;
+      border: 1px solid var(--border); border-radius: 6px; background: #fff; color: var(--navy);
+    }
+    input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible {
+      outline: 2px solid #2462a5; outline-offset: 3px;
+    }
+    textarea { min-height: 104px; resize: vertical; }
+    [aria-invalid=true] { border-color: var(--error) !important; }
+    .choice { position: relative; display: block; cursor: pointer; }
+    .choice + .choice { margin-top: 8px; }
+    .choice input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+    .choice-content {
+      display: flex; min-height: 48px; align-items: center; gap: 10px; padding: 8px 12px;
+      border: 1px solid var(--border); border-radius: 8px; background: #fff;
+    }
+    .choice-mark {
+      display: grid; place-items: center; flex: none; width: 22px; height: 22px;
+      border: 2px solid var(--border); border-radius: 4px; background: #fff;
+    }
+    .choice input[type=radio] + .choice-content .choice-mark { border-radius: 50%; }
+    .choice input:checked + .choice-content { border-color: var(--navy); background: #e9eff6; }
+    .choice input:checked + .choice-content .choice-mark { border-color: var(--navy); }
+    .choice input[type=radio]:checked + .choice-content .choice-mark::after {
+      content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--navy);
+    }
+    .choice input[type=checkbox]:checked + .choice-content .choice-mark { background: var(--navy); }
+    .choice input[type=checkbox]:checked + .choice-content .choice-mark::after {
+      content: ""; width: 6px; height: 11px; border: solid #fff;
+      border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg);
+    }
+    .choice input:focus-visible + .choice-content { outline: 2px solid #2462a5; outline-offset: 2px; }
+    .choice input[aria-invalid=true] + .choice-content { border-color: var(--error); }
+    fieldset:disabled .choice { cursor: default; }
+    @media (forced-colors: active) {
+      .choice input:not(:checked) + .choice-content .choice-mark { border-color: ButtonText; }
+      .choice input:checked + .choice-content .choice-mark { forced-color-adjust: none; }
+    }
+    .materials { border-top: 1px solid #d8e0e9; padding-top: 19px; }
+    .picker-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    button {
+      min-height: 44px; padding: 7px 16px; border: 1px solid var(--navy);
+      border-radius: 6px; color: var(--navy); background: #fff; cursor: pointer;
+    }
+    button:disabled { opacity: .55; cursor: default; }
+    .primary { background: var(--navy); color: #fff; min-width: 120px; font-weight: 650; }
+    @media (hover: hover) {
+      button:not(:disabled):hover { background: #e9eff6; }
+      .primary:not(:disabled):hover { background: #173a63; }
+    }
+    .file-list { padding: 0; margin: 0; list-style: none; }
+    .file-row {
+      display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 10px;
+      min-height: 62px; border-bottom: 1px solid #e1e7ef; padding-block: 6px;
+    }
+    .file-row img, .file-icon { width: 48px; height: 44px; border-radius: 5px; object-fit: cover; }
+    .file-icon { display: grid; place-items: center; font-size: 13px; background: #eef3f8; }
+    .file-name, .error, a { overflow-wrap: anywhere; }
+    #materials-error { white-space: pre-line; }
+    .file-size { display: block; }
+    .remove { width: 44px; padding: 0; border-color: transparent; font-size: 23px; }
+    .feedback { margin-top: 15px; }
+    progress { display: block; width: 100%; height: 16px; margin: 8px 0; accent-color: var(--navy); }
+    #result a { color: #194e87; }
+    #result p + p { margin-top: 8px; }
+    @media (max-width: 400px) {
+      h1, main { padding-inline: 16px; }
+      .primary { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header><h1>相続対策チーム 相談フォーム</h1></header>
+  <main id="intake-main">
+    <form id="intake-form" novalidate hidden>
+      <p class="intro">相続のご相談を受け付けます。分かっている事だけで大丈夫です。資料は、お手元にある分だけ付けてください。送ったあとに、砂田までお電話ください。</p>
+      <fieldset id="form-fields" aria-label="ご相談の内容">
+        <div id="questions"></div>
+        <div hidden aria-hidden="true">
+          <label>ウェブサイト <input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></label>
+        </div>
+        <section class="materials" aria-labelledby="materials-title">
+          <h2 id="materials-title">資料（プランニング表・収支表・家族構成が分かるもの・そのほか）</h2>
+          <p class="help">写真・PDF・Excel・Word を付けられます。写真は何枚でも大丈夫です。</p>
+          <input id="materials-picker" type="file" multiple accept="image/*,.pdf,.xls,.xlsx,.doc,.docx,.csv" hidden>
+          <input id="camera-picker" type="file" accept="image/*" capture="environment" hidden>
+          <div class="picker-buttons">
+            <button id="choose-materials" type="button">資料を選ぶ・撮る</button>
+            <button id="take-photo" type="button" hidden>写真を撮る</button>
+          </div>
+          <p id="materials-error" class="error" role="alert" hidden></p>
+          <ul id="materials-list" class="file-list" aria-label="添付した資料"></ul>
+        </section>
+      </fieldset>
+      <button id="send-intake" class="primary" type="submit">送る</button>
+    </form>
+    <section class="feedback" aria-label="送信状況">
+      <p id="intake-progress-text" role="status">読み込み中</p>
+      <progress id="intake-progress" aria-labelledby="intake-progress-text" hidden></progress>
+      <p id="intake-error" class="error" role="alert" hidden></p>
+      <p id="retry-help" hidden>相談の中身は届いています。このページを閉じずに「もう一度送る」を押すか、<a id="retry-email">メール</a>で送ってください。</p>
+      <button id="retry-send" class="primary" type="button" hidden>もう一度送る</button>
+    </section>
+    <section id="result" tabindex="-1" hidden>
+      <h2>送りました。続けて、砂田までお電話ください。</h2>
+      <p><a id="contact-phone"></a></p>
+      <p><a id="contact-email"></a></p>
+    </section>
+  </main>
+  <script>
+    const element = id => document.getElementById(id);
+    const EXEC = "https://script.google.com/macros/s/AKfycby_LGywAxnjBzkYrJbJdCZJwib1k6HP7oYgyjQLzsX-RFsf1aIKMxau9_pZBk2nHFTM/exec";
+    let config;
+    const form = element('intake-form');
+    const fields = element('form-fields');
+    const send = element('send-intake');
+    const retry = element('retry-send');
+    const progress = element('intake-progress');
+    const progressText = element('intake-progress-text');
+    const attachments = [];
+    let preparing = false;
+    let sending = false;
+    let ticket;
+    let pending = [];
+
+    function showError(id, message) {
+      const target = element(id);
+      target.hidden = !message;
+      target.textContent = message;
+    }
+
+    function renderQuestion(question, index) {
+      const id = 'question-' + index;
+      const isGroup = ['Checkbox', 'MultipleChoice'].includes(question.type);
+      const wrapper = document.createElement(isGroup ? 'fieldset' : 'div');
+      wrapper.className = 'question';
+      const label = document.createElement(isGroup ? 'legend' : 'label');
+      if (!isGroup) label.htmlFor = id;
+      label.textContent = question.title;
+      if (question.required) {
+        const required = document.createElement('span');
+        required.className = 'required';
+        required.textContent = '必須';
+        label.append(required);
+      }
+      wrapper.append(label);
+      const descriptions = [id + '-error'];
+      if (question.help) {
+        const help = document.createElement('p');
+        help.id = id + '-help';
+        help.className = 'help';
+        help.textContent = question.help;
+        descriptions.unshift(help.id);
+        wrapper.append(help);
+      }
+      const error = document.createElement('p');
+      error.id = id + '-error';
+      error.className = 'error';
+      error.hidden = true;
+      const controls = [];
+      if (isGroup) {
+        for (const choice of question.choices) {
+          const row = document.createElement('label');
+          row.className = 'choice';
+          const input = document.createElement('input');
+          input.type = question.type === 'Checkbox' ? 'checkbox' : 'radio';
+          input.name = id;
+          input.value = choice;
+          input.required = Boolean(question.required && input.type === 'radio');
+          const content = document.createElement('span');
+          content.className = 'choice-content';
+          const mark = document.createElement('span');
+          mark.className = 'choice-mark';
+          mark.setAttribute('aria-hidden', 'true');
+          content.append(mark, document.createTextNode(choice));
+          row.append(input, content);
+          wrapper.append(row);
+          controls.push(input);
+        }
+      } else {
+        const tags = { Text: 'input', ParagraphText: 'textarea', List: 'select' };
+        const input = document.createElement(tags[question.type]);
+        if (question.type === 'Text') input.type = 'text';
+        input.id = id;
+        input.name = id;
+        input.required = Boolean(question.required);
+        if (question.limit) input.maxLength = question.limit;
+        if (question.email) {
+          input.type = 'email';
+          input.autocomplete = 'email';
+          input.maxLength = 254;
+        }
+        if (question.column === '担当FPの電話') {
+          input.type = 'tel';
+          input.autocomplete = 'tel';
+        }
+        if (question.column === '担当FP') input.autocomplete = 'name';
+        if (question.type === 'List') {
+          input.append(new Option('選択してください', ''));
+          for (const choice of question.choices) input.append(new Option(choice, choice));
+        }
+        wrapper.append(input);
+        controls.push(input);
+      }
+      const report = message => {
+        showError(error.id, message);
+        for (const input of controls) {
+          input.setAttribute('aria-invalid', message ? 'true' : 'false');
+        }
+      };
+      for (const input of controls) {
+        input.setAttribute('aria-describedby', descriptions.join(' '));
+        input.addEventListener('input', () => report(''));
+      }
+      wrapper.append(error);
+      element('questions').append(wrapper);
+      return {
+        focus: () => controls[0].focus(),
+        read() {
+          const value = question.type === 'Checkbox' ? controls.filter(input => input.checked).map(input => input.value)
+            : isGroup ? controls.find(input => input.checked)?.value || '' : controls[0].value.trim();
+          let message = '';
+          if (question.required && !value.length) message = '入力してください';
+          if (!message && question.email && controls[0].validity.typeMismatch) message = 'メールアドレスの形式を確認してください';
+          report(message);
+          return { value, valid: !message };
+        },
+      };
+    }
+
+    function formatSize(bytes) {
+      return bytes >= 1024 * 1024 ? (bytes / (1024 * 1024)).toFixed(1) + ' MB' : Math.ceil(bytes / 1024) + ' KB';
+    }
+
+    function renderMaterials() {
+      const list = element('materials-list');
+      list.replaceChildren();
+      for (const item of attachments) {
+        const row = document.createElement('li');
+        row.className = 'file-row';
+        const preview = document.createElement(item.preview ? 'img' : 'span');
+        if (item.preview) {
+          preview.src = item.preview;
+          preview.alt = '';
+        } else {
+          preview.className = 'file-icon';
+          preview.textContent = '資料';
+        }
+        const details = document.createElement('span');
+        details.className = 'file-name';
+        details.textContent = item.name;
+        const size = document.createElement('span');
+        size.className = 'file-size';
+        size.textContent = formatSize(item.blob.size);
+        details.append(size);
+        const remove = document.createElement('button');
+        remove.className = 'remove';
+        remove.type = 'button';
+        remove.textContent = '×';
+        remove.setAttribute('aria-label', item.name + 'を外す');
+        remove.addEventListener('click', () => {
+          attachments.splice(attachments.indexOf(item), 1);
+          if (item.preview) URL.revokeObjectURL(item.preview);
+          showError('materials-error', '');
+          renderMaterials();
+          element('choose-materials').focus();
+        });
+        row.append(preview, details, remove);
+        list.append(row);
+      }
+    }
+
+    async function prepareFile(file) {
+      const ext = /\.([a-z0-9]+)$/i.exec(file.name)?.[1].toLowerCase();
+      const types = Object.prototype.hasOwnProperty.call(config.fileTypes, ext) && config.fileTypes[ext];
+      if (!types || file.name.length > 255 || !file.size ||
+          (file.type && file.type !== 'application/octet-stream' && !types.includes(file.type))) {
+        throw new Error('この形式の資料は付けられません。');
+      }
+      const original = { blob: file, name: file.name, type: types[0] };
+      if (!types[0].startsWith('image/')) return original;
+      const url = URL.createObjectURL(file);
+      try {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        const width = image.naturalWidth;
+        const height = image.naturalHeight;
+        if (!width || !height) return original;
+        const scale = Math.min(1, 2400 / Math.max(width, height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(width * scale));
+        canvas.height = Math.max(1, Math.round(height * scale));
+        const drawing = canvas.getContext('2d');
+        drawing.fillStyle = '#fff';
+        drawing.fillRect(0, 0, canvas.width, canvas.height);
+        drawing.drawImage(image, 0, 0, canvas.width, canvas.height);
+        const jpeg = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+        if (jpeg?.type === 'image/jpeg' && (scale < 1 || jpeg.size < file.size)) {
+          return { blob: jpeg, name: file.name, uploadName: file.name.replace(/\.[^.]+$/, '.jpg'),
+            type: 'image/jpeg', preview: URL.createObjectURL(jpeg) };
+        }
+        return { ...original, preview: URL.createObjectURL(file) };
+      } catch {
+        return original;
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    async function addMaterials(input) {
+      if (preparing || sending || ticket) return;
+      const selected = [...input.files];
+      input.value = '';
+      if (!selected.length) return;
+      preparing = true;
+      send.disabled = true;
+      fields.disabled = true;
+      progressText.textContent = '資料を準備しています';
+      showError('materials-error', '');
+      const errors = [];
+      let total = attachments.reduce((sum, item) => sum + item.blob.size, 0);
+      try {
+        for (const file of selected) {
+          if (attachments.length >= config.limits.count) {
+            errors.push('資料は60件までです。残りはメールで送ってください。');
+            break;
+          }
+          try {
+            const item = await prepareFile(file);
+            let message = '';
+            if (item.blob.size > config.limits.file) message = '大きすぎるため付けられません（25MB まで）。メールで送ってください。';
+            else if (total + item.blob.size > config.limits.total) message = '資料は合計300MBまでです。メールで送ってください。';
+            if (message) {
+              if (item.preview) URL.revokeObjectURL(item.preview);
+              errors.push(file.name + '　' + message);
+            } else {
+              attachments.push(item);
+              total += item.blob.size;
+            }
+          } catch (error) {
+            errors.push(file.name + '　' + error.message);
+          }
+        }
+        renderMaterials();
+        showError('materials-error', errors.join('\n'));
+      } finally {
+        progressText.textContent = '';
+        fields.disabled = false;
+        send.disabled = false;
+        preparing = false;
+      }
+    }
+
+    async function fetchJson(url, options) {
+      const response = await fetch(url, { ...options, credentials: 'omit', redirect: 'follow' });
+      if (!response.ok) throw new Error();
+      return response.json();
+    }
+
+    async function rpc(method, ...args) {
+      let result;
+      try {
+        result = await fetchJson(EXEC, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ method, args }),
+        });
+      } catch {
+        throw new Error('通信状況を確認して、もう一度お試しください。');
+      }
+      if (result?.ok) return result;
+      throw new Error(result?.message || '送信できませんでした。');
+    }
+
+    function readChunk(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = () => reject(new Error('資料を読み取れませんでした。'));
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function uploadFile(item) {
+      while (item.offset < item.blob.size) {
+        const data = await readChunk(item.blob.slice(item.offset, item.offset + config.chunk));
+        const response = await rpc('uploadMaterial', ticket, {
+          index: item.index, size: item.blob.size, offset: item.offset, data,
+          name: item.uploadName || item.name, original: item.name, type: item.type,
+        });
+        if (!Number.isInteger(response.next) || response.next <= item.offset || response.next > item.blob.size) {
+          throw new Error('資料を送信できませんでした。');
+        }
+        item.offset = response.next;
+      }
+    }
+
+    async function uploadWithRetries(item) {
+      for (let attempt = 0; attempt <= 3; attempt++) {
+        try {
+          await uploadFile(item);
+          return true;
+        } catch {
+          if (attempt === 3) return false;
+          await new Promise(resolve => setTimeout(resolve, 500 * 2 ** attempt));
+        }
+      }
+    }
+
+    function complete() {
+      form.hidden = true;
+      retry.hidden = true;
+      progress.hidden = true;
+      progressText.textContent = '';
+      showError('intake-error', '');
+      element('retry-help').hidden = true;
+      for (const item of attachments) if (item.preview) URL.revokeObjectURL(item.preview);
+      attachments.length = 0;
+      pending = [];
+      renderMaterials();
+      form.reset();
+      const result = element('result');
+      result.hidden = false;
+      result.focus();
+    }
+
+    async function sendIntake(answers) {
+      if (sending || preparing) return;
+      sending = true;
+      fields.disabled = true;
+      send.disabled = true;
+      retry.hidden = true;
+      showError('intake-error', '');
+      element('retry-help').hidden = true;
+      try {
+        if (!ticket) {
+          progressText.textContent = '相談を送っています';
+          const response = await rpc('submitIntake', { page: config.page, website: element('website').value, answers });
+          ticket = response.ticket;
+          if (!ticket) return complete();
+          pending = attachments.map((item, index) => ({ ...item, index: index + 1, offset: 0 }));
+          form.hidden = true;
+        }
+        const failed = [];
+        if (pending.length) {
+          progress.hidden = false;
+          progress.max = attachments.length;
+          progress.value = attachments.length - pending.length;
+          for (const item of pending) {
+            progressText.textContent = '資料を送っています ' + item.index + '／' + attachments.length;
+            if (await uploadWithRetries(item)) progress.value++;
+            else failed.push(item);
+          }
+          pending = failed;
+        }
+        if (failed.length) {
+          showError('intake-error', '送れなかった資料：' + failed.map(item => item.name).join('、'));
+          element('retry-help').hidden = false;
+          retry.hidden = false;
+          retry.focus();
+          return;
+        }
+        progressText.textContent = '送信を完了しています';
+        await rpc('finishIntake', ticket);
+        complete();
+      } catch (error) {
+        showError('intake-error', error.message);
+        if (ticket) {
+          element('retry-help').hidden = false;
+          retry.hidden = false;
+          retry.focus();
+        }
+      } finally {
+        sending = false;
+        fields.disabled = Boolean(ticket);
+        send.disabled = Boolean(ticket);
+        progress.hidden = true;
+        progressText.textContent = '';
+      }
+    }
+
+    function initializeIntake() {
+      if (config.unavailable) {
+        showError('intake-error', config.unavailable);
+        return;
+      }
+      const questions = config.questions.map(renderQuestion);
+      const phone = element('contact-phone');
+      phone.textContent = config.contact.phone;
+      phone.href = 'tel:' + config.contact.phone.replace(/[^+\d]/g, '');
+      const email = element('contact-email');
+      email.textContent = config.contact.email;
+      email.href = 'mailto:' + encodeURIComponent(config.contact.email).replace('%40', '@');
+      element('retry-email').href = email.href;
+      for (const [button, picker] of [['choose-materials', 'materials-picker'], ['take-photo', 'camera-picker']]) {
+        element(button).addEventListener('click', () => element(picker).click());
+        element(picker).addEventListener('change', event => addMaterials(event.currentTarget));
+      }
+      element('take-photo').hidden = !/iPhone|iPad|Android/.test(navigator.userAgent) &&
+        !(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        if (sending || preparing || ticket) return;
+        const answers = questions.map(question => question.read());
+        const invalid = answers.findIndex(answer => !answer.valid);
+        if (invalid >= 0) return questions[invalid].focus();
+        sendIntake(answers.map(answer => answer.value));
+      });
+      retry.addEventListener('click', () => sendIntake());
+      form.hidden = false;
+    }
+
+    async function loadConfig() {
+      try {
+        config = await fetchJson(EXEC + '?api=config', { cache: 'no-store' });
+        initializeIntake();
+      } catch {
+        showError('intake-error', 'ただいまフォームを利用できません。砂田までお電話かメールでご連絡ください。');
+      } finally {
+        progressText.textContent = '';
+      }
+    }
+
+    loadConfig();
+  </script>
+</body>
+</html>
