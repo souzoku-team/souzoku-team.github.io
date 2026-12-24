@@ -102,20 +102,76 @@
       h1, main { padding-inline: 16px; }
       .primary { width: 100%; }
     }
+    .family-fields { border-top: 1px solid #c8d5e3; margin: 1.2rem 0; padding: 1rem 0; }
+    .family-fields h2 { margin-top: 0; }
+    .family-example { margin: .9rem 0; max-width: 36rem; padding: .9rem; border: 1px solid #cfdae7; }
+    .family-example figcaption { margin-bottom: .65rem; font-weight: 650; color: #18334e; }
+    .family-pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1.5rem; position: relative; }
+    .family-pair span { display: block; border: 1px solid #cfd9e6; padding: .55rem; background: #fff; text-align: center; }
+    .family-pair + .family-pair { margin-top: 1.1rem; }
+    .family-pair::before { position: absolute; height: 1px; width: 1.5rem; top: 50%; left: calc(50% - .75rem); content: ''; background: #8b9cb1; }
+    .family-pair + .family-pair::after { position: absolute; bottom: calc(50% + 1px); left: 50%; height: calc(50% + 1.1rem); width: 1px; content: ''; background: #8b9cb1; }
+    .contact-fields { margin: 1rem 0 1.6rem; padding: 1.2rem; border: 1px solid #c7d3e1; border-radius: 10px; background: #fff; }
+    .contact-fields h2 { margin: 0 0 1rem; }
+    .contact-role { margin: 0; padding: 0 0 .65rem; min-width: 0; }
+    .contact-role + .contact-role { margin-top: .45rem; border-top: 1px solid #dbe3ed; padding-top: .6rem; }
+    .contact-role h3 { margin: 0 0 .45rem; font-size: 1.05rem; }
+    .contact-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem .9rem; }
+    .contact-group .question { min-width: 0; margin: 0; }
+    .contact-group .contact-email { grid-column: 1 / -1; }
+    @media (max-width: 500px) { .contact-group { grid-template-columns: minmax(0, 1fr); } .contact-fields { padding: .9rem; } }
   </style>
 </head>
 <body>
-  <header><h1>相続対策チーム 相談フォーム</h1></header>
+  <header><h1>相続のご相談</h1></header>
   <main id="intake-main">
     <form id="intake-form" novalidate hidden>
       <p class="intro">相続のご相談を受け付けます。分かっている事だけで大丈夫です。資料は、お手元にある分だけ付けてください。送ったあとに、砂田までお電話ください。</p>
       <fieldset id="form-fields" aria-label="ご相談の内容">
+        <section class="contact-fields" aria-labelledby="contacts-title">
+          <h2 id="contacts-title">担当FP・関係者</h2>
+          <div class="contact-role" role="group" aria-labelledby="contact-fp-title">
+            <h3 id="contact-fp-title">担当FP</h3>
+            <div id="contacts-fp" class="contact-group"></div>
+          </div>
+          <div class="contact-role" role="group" aria-labelledby="contact-main-title">
+            <h3 id="contact-main-title">メイン</h3>
+            <div id="contacts-main" class="contact-group"></div>
+          </div>
+          <div class="contact-role" role="group" aria-labelledby="contact-introducer-title">
+            <h3 id="contact-introducer-title">紹介者</h3>
+            <div id="contacts-introducer" class="contact-group"></div>
+          </div>
+        </section>
         <div id="questions"></div>
         <div hidden aria-hidden="true">
           <label>ウェブサイト <input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></label>
         </div>
+        <section id="family-section" class="family-fields" aria-labelledby="family-title">
+          <h2 id="family-title">家系図（家族構成）</h2>
+          <p>ご本人とご家族について、次の内容を確認してから家系図を添付してください。</p>
+          <ul>
+            <li>続柄、配偶者の有無、お子様の有無と人数</li>
+            <li>それぞれの年齢、お住まいの市区町村（不明な項目は「未確認」）</li>
+          </ul>
+          <figure class="family-example">
+            <figcaption>記入例（架空）</figcaption>
+            <div class="family-pair"><span>本人　72歳<br>半田市</span><span>配偶者　70歳<br>半田市</span></div>
+            <div class="family-pair"><span>長女　45歳<br>名古屋市千種区</span><span>長男　42歳<br>刈谷市</span></div>
+          </figure>
+          <p class="help">画像に記載済みの内容は入力不要です。家系図がない場合は、家族構成を文章で記入してください。</p>
+          <input id="family-picker" type="file" multiple accept="image/*,.pdf" hidden>
+          <input id="family-camera" type="file" accept="image/*" capture="environment" hidden>
+          <div class="picker-buttons">
+            <button id="choose-family" type="button">資料選択</button>
+            <button id="take-family-photo" type="button" hidden>撮影</button>
+          </div>
+          <ul id="family-list" class="file-list" aria-label="添付した家系図"></ul>
+          <p id="family-error" class="error" role="alert" hidden></p>
+          <div id="family-answer"></div>
+        </section>
         <section class="materials" aria-labelledby="materials-title">
-          <h2 id="materials-title">資料（プランニング表・収支表・家族構成が分かるもの・そのほか）</h2>
+          <h2 id="materials-title">資料（プランニング表・収支表・その他）</h2>
           <p class="help">写真・PDF・Excel・Word を付けられます。写真は何枚でも大丈夫です。</p>
           <input id="materials-picker" type="file" multiple accept="image/*,.pdf,.xls,.xlsx,.doc,.docx,.csv" hidden>
           <input id="camera-picker" type="file" accept="image/*" capture="environment" hidden>
@@ -153,6 +209,11 @@
     const progress = element('intake-progress');
     const progressText = element('intake-progress-text');
     const attachments = [];
+    function validContactPhone(value) {
+      const phone = String(value).normalize('NFKC').trim().replace(/[‐‑‒–—―−ー]/g, '-');
+      const digits = phone.replace(/\D/g, '').length;
+      return /^\+?[0-9(][0-9 ()-]*[0-9)]$/.test(phone) && digits >= 7 && digits <= 15;
+    }
     let preparing = false;
     let sending = false;
     let ticket;
@@ -165,13 +226,14 @@
     }
 
     function renderQuestion(question, index) {
+      if (question.hidden) return { focus() {}, read: () => ({value: '', valid: true}) };
       const id = 'question-' + index;
       const isGroup = ['Checkbox', 'MultipleChoice'].includes(question.type);
       const wrapper = document.createElement(isGroup ? 'fieldset' : 'div');
-      wrapper.className = 'question';
+      wrapper.className = 'question' + (question.email && question.displayGroup === 'fp' ? ' contact-email' : '');
       const label = document.createElement(isGroup ? 'legend' : 'label');
       if (!isGroup) label.htmlFor = id;
-      label.textContent = question.title;
+      label.textContent = question.label || question.title;
       if (question.required) {
         const required = document.createElement('span');
         required.className = 'required';
@@ -217,19 +279,22 @@
         const input = document.createElement(tags[question.type]);
         if (question.type === 'Text') input.type = 'text';
         input.id = id;
+        if (question.placeholder) input.placeholder = question.placeholder;
         input.name = id;
         input.required = Boolean(question.required);
         if (question.limit) input.maxLength = question.limit;
         if (question.email) {
           input.type = 'email';
-          input.autocomplete = 'email';
+          input.autocomplete = 'section-fp email';
           input.maxLength = 254;
         }
-        if (question.column === '担当FPの電話') {
+        if (question.phone || question.column === '担当FPの電話') {
           input.type = 'tel';
-          input.autocomplete = 'tel';
+          input.autocomplete = 'section-' + (question.displayGroup || 'fp') + ' tel';
         }
-        if (question.column === '担当FP') input.autocomplete = 'name';
+        if (question.column === '担当FP' || (question.contactGroup && !question.phone)) {
+          input.autocomplete = 'section-' + (question.displayGroup || 'fp') + ' name';
+        }
         if (question.type === 'List') {
           input.append(new Option('選択してください', ''));
           for (const choice of question.choices) input.append(new Option(choice, choice));
@@ -248,7 +313,11 @@
         input.addEventListener('input', () => report(''));
       }
       wrapper.append(error);
-      element('questions').append(wrapper);
+      const group = question.displayGroup ? element('contacts-' + question.displayGroup) : null;
+      const parent = group || (question.column === 'ご家族のこと' && element('family-answer')) || element('questions');
+      const email = group && question.displayGroup === 'fp' ? group.querySelector('.contact-email') : null;
+      if (email && question.column === '担当FPの電話') group.insertBefore(wrapper, email);
+      else parent.append(wrapper);
       return {
         focus: () => controls[0].focus(),
         read() {
@@ -256,6 +325,7 @@
             : isGroup ? controls.find(input => input.checked)?.value || '' : controls[0].value.trim();
           let message = '';
           if (question.required && !value.length) message = '入力してください';
+          if (!message && question.phone && value && !validContactPhone(value)) message = '電話番号の形式を確認してください';
           if (!message && question.email && controls[0].validity.typeMismatch) message = 'メールアドレスの形式を確認してください';
           report(message);
           return { value, valid: !message };
@@ -270,6 +340,8 @@
     function renderMaterials() {
       const list = element('materials-list');
       list.replaceChildren();
+      const familyList = element('family-list');
+      familyList.replaceChildren();
       for (const item of attachments) {
         const row = document.createElement('li');
         row.className = 'file-row';
@@ -296,12 +368,12 @@
         remove.addEventListener('click', () => {
           attachments.splice(attachments.indexOf(item), 1);
           if (item.preview) URL.revokeObjectURL(item.preview);
-          showError('materials-error', '');
+          showError(item.family ? 'family-error' : 'materials-error', '');
           renderMaterials();
-          element('choose-materials').focus();
+          element(item.family ? 'choose-family' : 'choose-materials').focus();
         });
         row.append(preview, details, remove);
-        list.append(row);
+        (item.family ? familyList : list).append(row);
       }
     }
 
@@ -343,7 +415,7 @@
       }
     }
 
-    async function addMaterials(input) {
+    async function addMaterials(input, family = false) {
       if (preparing || sending || ticket) return;
       const selected = [...input.files];
       input.value = '';
@@ -352,7 +424,8 @@
       send.disabled = true;
       fields.disabled = true;
       progressText.textContent = '資料を準備しています';
-      showError('materials-error', '');
+      const errorId = family ? 'family-error' : 'materials-error';
+      showError(errorId, '');
       const errors = [];
       let total = attachments.reduce((sum, item) => sum + item.blob.size, 0);
       try {
@@ -364,13 +437,14 @@
           try {
             const item = await prepareFile(file);
             let message = '';
-            if (item.blob.size > config.limits.file) message = '大きすぎるため付けられません（25MB まで）。メールで送ってください。';
+            if (family && !item.type.startsWith('image/') && item.type !== 'application/pdf') message = '家系図は画像またはPDFで添付してください。';
+            else if (item.blob.size > config.limits.file) message = '大きすぎるため付けられません（25MB まで）。メールで送ってください。';
             else if (total + item.blob.size > config.limits.total) message = '資料は合計300MBまでです。メールで送ってください。';
             if (message) {
               if (item.preview) URL.revokeObjectURL(item.preview);
               errors.push(file.name + '　' + message);
             } else {
-              attachments.push(item);
+              attachments.push({ ...item, family });
               total += item.blob.size;
             }
           } catch (error) {
@@ -378,7 +452,7 @@
           }
         }
         renderMaterials();
-        showError('materials-error', errors.join('\n'));
+        showError(errorId, errors.join('\n'));
       } finally {
         progressText.textContent = '';
         fields.disabled = false;
@@ -471,7 +545,8 @@
       try {
         if (!ticket) {
           progressText.textContent = '相談を送っています';
-          const response = await rpc('submitIntake', { page: config.page, website: element('website').value, answers });
+          const familyIndexes = attachments.flatMap((item, index) => item.family ? [index + 1] : []);
+          const response = await rpc('submitIntake', { page: config.page, website: element('website').value, answers, familyIndexes });
           ticket = response.ticket;
           if (!ticket) return complete();
           pending = attachments.map((item, index) => ({ ...item, index: index + 1, offset: 0 }));
@@ -528,18 +603,27 @@
       email.textContent = config.contact.email;
       email.href = 'mailto:' + encodeURIComponent(config.contact.email).replace('%40', '@');
       element('retry-email').href = email.href;
-      for (const [button, picker] of [['choose-materials', 'materials-picker'], ['take-photo', 'camera-picker']]) {
+      const pickers = [['choose-materials', 'materials-picker', false], ['take-photo', 'camera-picker', false],
+        ['choose-family', 'family-picker', true], ['take-family-photo', 'family-camera', true]];
+      for (const [button, picker, family] of pickers) {
         element(button).addEventListener('click', () => element(picker).click());
-        element(picker).addEventListener('change', event => addMaterials(event.currentTarget));
+        element(picker).addEventListener('change', event => addMaterials(event.currentTarget, family));
       }
-      element('take-photo').hidden = !/iPhone|iPad|Android/.test(navigator.userAgent) &&
-        !(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const mobile = /iPhone|iPad|Android/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      element('take-photo').hidden = element('take-family-photo').hidden = !mobile;
       form.addEventListener('submit', event => {
         event.preventDefault();
         if (sending || preparing || ticket) return;
         const answers = questions.map(question => question.read());
         const invalid = answers.findIndex(answer => !answer.valid);
         if (invalid >= 0) return questions[invalid].focus();
+        const familyIndex = config.questions.findIndex(question => question.column === 'ご家族のこと');
+        if (familyIndex >= 0 && !answers[familyIndex].value && !attachments.some(item => item.family)) {
+          showError('family-error', '家系図を添付するか、家族構成を文章で入力してください。');
+          return questions[familyIndex].focus();
+        }
+        showError('family-error', '');
         sendIntake(answers.map(answer => answer.value));
       });
       retry.addEventListener('click', () => sendIntake());
