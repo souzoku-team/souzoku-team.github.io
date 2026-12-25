@@ -175,14 +175,44 @@
     }
     .subject-section { margin-bottom:24px; min-width:0; }
     .subject-section .help { margin-block:3px 0; font-size:14px; font-weight:650; }
-    .subject-options { display:flex; flex-wrap:wrap; align-items:center; gap:0 12px; }
-    .subject-options label {
-      display:flex; align-items:center; gap:5px; min-height:44px; cursor:pointer; white-space:nowrap;
+    .name-age { display:grid; grid-template-columns:minmax(0,1fr) 100px; gap:8px; align-items:start; }
+    .name-age > .question { margin-bottom:0; min-width:0; }
+    .name-age > :is(.question,div) > label, .name-age > .person-field > .field-label {
+      display:block; min-height:22px; line-height:22px; margin:0 0 5px; font-size:14px; font-weight:650;
     }
-    .subject-options input { flex:none; width:17px; height:17px; margin:0; accent-color:#245f9c; }
-    .subject-options label:has(input:focus-visible) { outline:2px solid #2462a5; outline-offset:1px; }
+    .client-name-age { margin-bottom:24px; }
+    .subject-label { display:block; margin-bottom:4px; font-size:14px; font-weight:650; }
+    .family-method legend { margin:0; font-size:14px; }
+    .family-method label { min-height:40px; flex:1 0 100%; }
+    .family-method .optional { margin-inline-start:-5px; font-size:14px; }
+    .family-example-section { border:1px solid #c7d3e1; border-radius:8px; background:#f6f8fc; margin-bottom:8px; }
+    .family-example-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0 8px; }
+    .family-example-heading h3 { margin:0; font-size:15px; }
+    .family-example-heading button { background:white; min-height:44px; border-color:transparent; padding-inline:8px; font-size:14px; }
+    #family-example :is(.tree-person,.tree-person strong,.tree-person small,.tree-address) { font-size:14px; }
+    #family-example .tree-person { max-width:none; min-width:108px; }
+    .tree-current { outline:2px solid #245f9c; outline-offset:2px; background:#eef5ff; }
+    .family-preview-bar { position:sticky; bottom:env(safe-area-inset-bottom,0px); z-index:3; background:#edf3fa; padding:5px; border-radius:8px; }
+    .family-preview-bar button { width:100%; }
+    .family-typing .family-preview-bar { position:static; }
+    .family-dialog { width:min(670px,calc(100% - 24px)); max-height:calc(100% - 24px); color:var(--navy); padding:12px; border:1px solid #c7d3e1; border-radius:10px; }
+    .family-dialog::backdrop { background:#0b254566; }
+    .family-dialog-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .family-dialog-heading button { white-space:nowrap; }
+    .family-dialog .family-tree { max-height:70vh; margin-top:8px; }
+    .person-card > summary { margin:-8px; }
+    .person-card[open] > summary { margin-bottom:8px; }
+    .person-card .address-choice { margin:6px 0 0; display:block; max-width:100%; }
+    .person-card .address-choice[aria-pressed=true] { background:#e9eff6; border-color:#5681b4; color:var(--navy); }
+    .relative-fields { display:grid; grid-template-columns:minmax(0,1fr) 100px; gap:6px; align-items:end; }
+    .relative-fields .inline-check { min-height:46px; }
+    .relative-fields .relative-name { grid-column:1/-1; }
+    .person-reference { font-size:14px; color:var(--muted); margin-bottom:5px; }
+    .person-reference strong { color:var(--navy); font-size:16px; }
+    .family-fields[data-family-pointer] :is(button,summary,input,select):focus { outline:none; }
     .subject-field { margin-top:8px; }
-    .subject-field label { display:block; font-size:15px; font-weight:650; margin-bottom:5px; }
+    .subject-field label { display:block; font-size:14px; font-weight:650; margin-bottom:5px; }
+    .subject-field label .required { font-size:11px; line-height:1; margin-inline-start:4px; }
     .subject-family-help { margin-top:3px; }
     .family-method input { flex:none; width:17px; height:17px; margin:0; accent-color:#245f9c; }
     .family-method label:has(input:focus-visible) { outline:2px solid #2462a5; outline-offset:1px; }
@@ -270,25 +300,22 @@
         <div id="questions"></div>
         <section id="subject-section" class="subject-section" aria-labelledby="subject-title">
           <h2 id="subject-title">相続対策の対象者（被相続人）</h2>
-          <fieldset aria-labelledby="subject-direction">
-            <legend id="subject-direction" class="help">クライアントから見た続柄<span class="required">必須</span></legend>
-            <div class="subject-options">
-              <label><input id="subject-relation-0" name="subject-relation" type="radio" value="本人" aria-describedby="subject-error" required>本人</label>
-              <label><input id="subject-relation-1" name="subject-relation" type="radio" value="配偶者" aria-describedby="subject-error" required>配偶者</label>
-              <label><input id="subject-relation-2" name="subject-relation" type="radio" value="父" aria-describedby="subject-error" required>父</label>
-              <label><input id="subject-relation-3" name="subject-relation" type="radio" value="母" aria-describedby="subject-error" required>母</label>
-              <label><input id="subject-relation-4" name="subject-relation" type="radio" value="祖父" aria-describedby="subject-error" required>祖父</label>
-              <label><input id="subject-relation-5" name="subject-relation" type="radio" value="祖母" aria-describedby="subject-error" required>祖母</label>
-              <label><input id="subject-relation-6" name="subject-relation" type="radio" value="その他" aria-describedby="subject-error" required>その他</label>
-            </div>
-          </fieldset>
+          <label id="subject-direction" class="subject-label" for="subject-relation">クライアントから見た続柄<span class="required">必須</span></label>
+          <span class="select-field">
+            <select id="subject-relation" required aria-describedby="subject-error">
+              <option value="">選択</option><option>本人</option><option>配偶者</option>
+              <option>父</option><option>母</option><option>祖父</option><option>祖母</option><option>その他</option>
+            </select>
+          </span>
           <div id="subject-other-field" class="subject-field" hidden>
             <label for="subject-other">続柄の詳細<span class="required">必須</span></label>
             <input id="subject-other" type="text" maxlength="20" aria-describedby="subject-error">
           </div>
-          <div id="subject-name-field" class="subject-field" hidden>
-            <label for="subject-name">対象者氏名<span class="required">必須</span></label>
-            <input id="subject-name" type="text" maxlength="50" aria-describedby="subject-error">
+          <div id="subject-name-field" class="subject-field name-age" hidden>
+            <div>
+              <label for="subject-name">対象者氏名（被相続人）<span class="required">必須</span></label>
+              <input id="subject-name" type="text" maxlength="50" aria-describedby="subject-error">
+            </div>
           </div>
           <p id="subject-error" class="error" hidden aria-live="polite"></p>
         </section>
@@ -298,10 +325,15 @@
         <section id="family-section" class="family-fields" aria-labelledby="family-title">
           <h2 id="family-title">家族構成</h2>
           <p class="help subject-family-help">相続対策の対象者を基点にした家系図をご用意ください。</p>
-          <fieldset class="family-method" aria-label="家族構成の入力方法">
-            <label><input id="family-mode-file" name="family-method" type="radio" value="file" aria-controls="family-file" checked>家系図を添付</label>
+          <fieldset class="family-method"><legend>どちらか一つ</legend>
+            <label><input id="family-mode-file" name="family-method" type="radio" value="file" aria-controls="family-file" checked>家系図を添付 <span class="optional">（おすすめ）</span></label>
             <label><input id="family-mode-entry" name="family-method" type="radio" value="entry" aria-controls="family-entry">世帯ごとに入力</label>
           </fieldset>
+          <section class="family-example-section" aria-labelledby="family-example-title">
+            <div class="family-example-heading"><h3 id="family-example-title">家系図の記入例</h3>
+              <button type="button" id="family-example-open">拡大</button></div>
+            <div id="family-example" class="family-tree" tabindex="0" role="region" aria-label="架空の家系図の記入例"></div>
+          </section>
           <div id="family-file" class="family-panel">
             <input id="family-picker" type="file" multiple accept="image/*,.pdf" hidden>
             <input id="family-camera" type="file" accept="image/*" capture="environment" hidden>
@@ -310,15 +342,19 @@
               <button id="take-family-photo" type="button" hidden>撮影</button>
             </div>
             <ul id="family-list" class="file-list" aria-label="添付した家系図"></ul>
-            <details><summary>家系図の記入例</summary><div id="family-example" class="family-tree" tabindex="0" role="region" aria-label="家系図の記入例（架空）"></div></details>
           </div>
           <div id="family-entry" class="family-panel" hidden>
             <p class="help">続柄は、各世帯の見出しにある方から見た関係を選んでください。</p>
             <div id="households" class="households"></div>
             <p id="family-notice" class="help" role="status" hidden></p>
             <div id="family-undo" class="undo-person" hidden><span aria-live="polite">家族を削除しました</span> <button type="button" class="secondary" id="family-undo-button">元に戻す</button></div>
-            <details id="family-preview"><summary>家系図を確認</summary><div id="family-diagram" class="family-tree" tabindex="0" role="region" aria-label="入力した家系図"></div></details>
+            <div class="family-preview-bar"><button type="button" class="primary" id="family-preview-open">家系図を確認</button></div>
           </div>
+          <dialog id="family-preview" class="family-dialog" aria-labelledby="family-preview-title">
+            <div class="family-dialog-heading"><h2 id="family-preview-title">家系図</h2>
+              <button type="button" id="family-preview-close" autofocus>閉じる</button></div>
+            <div id="family-diagram" class="family-tree" tabindex="0" role="region" aria-label="家系図"></div>
+          </dialog>
           <p id="family-error" class="error" role="alert" hidden></p>
         </section>
         <section class="materials" aria-labelledby="materials-title">
@@ -853,24 +889,37 @@
     const familyDrafts = new Map();
     const subjectNames = new Map();
     let familySubject = '';
-    const subjectRelations = ['本人', '配偶者', '父', '母', '祖父', '祖母', 'その他'];
-    const subjectRadios = () => subjectRelations.map((_,index) => element('subject-relation-' + index));
+    const subjectAges = new Map();
     function readSubject() {
-      const relation = subjectRadios().find(radio => radio?.checked)?.value || '';
+      const relation = element('subject-relation')?.value || '';
       return {
         relation,
         other:relation === 'その他' ? element('subject-other').value.trim() : '',
         name:relation && relation !== '本人' ? element('subject-name').value.trim() : '',
       };
     }
+    function readAges() {
+      const client = element('client-age')?.value || '';
+      const relation = readSubject().relation;
+      return {client,subject:relation === '本人' ? client : relation ? element('subject-age')?.value || '' : ''};
+    }
+    function ageText(age) { return age && age !== '不明' ? age + '歳' : age; }
+    function ageDecade(value) {
+      if (!value || value === '不明') return '';
+      const age = Number(value);
+      if (age < 60) return '50代以下';
+      if (age < 70) return '60代';
+      if (age < 80) return '70代';
+      return '80代以上';
+    }
     function validateSubject(subject) {
       const other = element('subject-other');
       const name = element('subject-name');
-      const radios = subjectRadios();
+      const relation = element('subject-relation');
       let message = '';
       let control;
       if (!subject.relation) {
-        control = radios[0];
+        control = relation;
         message = '続柄を選んでください。';
       } else if (subject.relation === 'その他' && (!subject.other || Array.from(subject.other).length > 20)) {
         control = other;
@@ -879,7 +928,7 @@
         control = name;
         message = '対象者氏名を50文字以内で入力してください。';
       }
-      for (const input of [...radios,other,name]) {
+      for (const input of [relation,other,name]) {
         if (input === control) input.setAttribute('aria-invalid','true');
         else input.removeAttribute('aria-invalid');
       }
@@ -895,10 +944,15 @@
       other.required = relation === 'その他';
       element('subject-name-field').hidden = !name.required;
       element('subject-other-field').hidden = !other.required;
-      for (const field of [...subjectRadios(), name, other]) field.removeAttribute('aria-invalid');
+      for (const field of [element('subject-relation'), name, other]) field.removeAttribute('aria-invalid');
       showError('subject-error','');
       if (familySubject !== relation) {
-        if (familySubject && familySubject !== '本人') subjectNames.set(familySubject, name.value);
+        const age = element('subject-age');
+        if (familySubject && familySubject !== '本人') {
+          subjectNames.set(familySubject,name.value);
+          subjectAges.set(familySubject,age.value);
+        }
+        age.value = subjectAges.get(relation) || '';
         name.value = subjectNames.get(relation) || '';
         if (familySubject) familyDrafts.set(familySubject,{
           root:{...rootPerson}, relatives:people.slice(1), opened:openedHouseholds,
@@ -921,8 +975,18 @@
       syncFamilyRoot();
     }
     function initializeSubject() {
-      clientInput('name').closest('.question').after(element('subject-section'));
-      for (const radio of subjectRadios()) radio.addEventListener('change',changeSubject);
+      const clientQuestion = clientInput('name').closest('.question');
+      const namesAndAges = node('div','','name-age client-name-age');
+      clientQuestion.before(namesAndAges);
+      namesAndAges.append(clientQuestion);
+      for (const [id,group] of [['client-age',namesAndAges],['subject-age',element('subject-name-field')]]) {
+        const age = makeSelect(ageOptions,'');
+        age.id = id;
+        age.addEventListener('change',syncFamilyRoot);
+        group.append(field('年齢（任意）',age));
+      }
+      namesAndAges.after(element('subject-section'));
+      element('subject-relation').addEventListener('change',changeSubject);
       element('subject-name').addEventListener('input',syncFamilyRoot);
       changeSubject();
     }
@@ -930,20 +994,26 @@
     const clientInput = key => element('question-' + config.questions.findIndex(q => q.column === clientColumns[key]));
     const familyChildren = (id, list = people) => list.filter(person => person.parent === id);
     const isChild = person => personChildren.includes(person.relation);
-    function personNameParts(fullName) {
-      const [surname,...given] = fullName.trim().split(/[ 　]+/);
-      return [surname,given.join(' ')];
-    }
     const sampleFamily = [
-      ['p1','','本人','山田 太郎','76','東京都','新宿区'],
-      ['p2','p1','配偶者','花子','74','東京都','新宿区'],
-      ['p3','p1','長女','美咲','45','神奈川県','横浜市'],
-      ['p4','p1','長男','翔太','42','大阪府','大阪市'],
-      ['p5','p3','配偶者','健一','46','神奈川県','横浜市'],
-      ['p6','p3','長男','悠斗','18','神奈川県','横浜市'],
-      ['p7','p3','長女','結衣','不明','神奈川県','横浜市'],
+      ['p1','','本人','山田 太郎','76','北海道','札幌市'],
+      ['p2','p1','配偶者','','74','北海道','札幌市'],
+      ['p3','p1','子','山田 花子','45','東京都','新宿区'],
     ].map(([id,parent,relation,name,age,pref,city]) => ({id,parent,relation,name,age,pref,city}));
-
+    const markedHeirs = new Set();
+    const sameAddresses = new Map();
+    const expandedPeople = new Set();
+    let currentFamilyPerson = 'p1';
+    let previewContext;
+    function familyAddress(person) {
+      const parent = people.find(relative => relative.id === sameAddresses.get(person.id));
+      return parent ? familyAddress(parent) : {pref:person.pref,city:person.city};
+    }
+    function displayFamily() {
+      return people.map(person => ({
+        ...person, ...familyAddress(person),
+        name:person === rootPerson || markedHeirs.has(person.id) ? person.name : '',
+      }));
+    }
     function familyLinkSegments(person, spouse, children) {
       const centerX = box => (box.left + box.right) / 2;
       const segments = [];
@@ -1009,14 +1079,18 @@
       redraw();
     }
 
-    function renderFamilyDiagram(target, list) {
+    function renderFamilyDiagram(target, list, current = '') {
       familyDiagramCleanups.get(target)?.();
       const scroll = target.scrollLeft;
       const relationships = [];
       function card(person) {
         const box = node('div','','tree-person' + (person.parent ? '' : ' tree-root'));
-        box.append(node('small',person.relation === '本人' ? '対象者' : person.relation),
-          node('strong',(person.parent ? personNameParts(person.name)[1] || person.name : person.name) || '名前未入力'));
+        if (person.id === current) {
+          box.classList.add('tree-current');
+          box.setAttribute('aria-current','true');
+        }
+        box.append(node('small',person.relation === '本人' ? '対象者' : person.relation));
+        if (person.name) box.append(node('strong',person.name));
         if (person.age) box.append(node('span',person.age === '不明' ? '年齢不明' : person.age + '歳'));
         if (person.pref || person.city) box.append(node('span',person.pref + person.city,'tree-address'));
         return box;
@@ -1068,18 +1142,19 @@
     function refreshFamily() {
       if (familyMode !== 'entry') return;
       const preview = element('family-preview');
-      if (preview.open) renderFamilyDiagram(element('family-diagram'), people);
+      if (preview.open && previewContext?.current) renderFamilyDiagram(element('family-diagram'),displayFamily(),currentFamilyPerson);
       for (const person of people) {
         const title = element('household-title-' + person.id);
         if (!title) continue;
         const relatives = familyChildren(person.id);
         const children = relatives.filter(isChild).length;
         const spouse = relatives.some(relative => relative.relation === '配偶者');
-        title.textContent = person.parent ? [person.relation,person.name].filter(Boolean).join(' ') + 'の世帯' : '対象者の世帯';
+        title.textContent = person.parent ? [person.relation,person.name].filter(Boolean).join(' ') + 'の世帯' : '対象者（被相続人）の世帯';
         const shortcut = element('household-link-' + person.id);
         if (shortcut) shortcut.textContent = [person.relation,person.name].filter(Boolean).join(' ') + 'の世帯';
         const info = element('household-info-' + person.id);
-        const bits = [person.name,person.pref + person.city];
+        const {pref,city} = familyAddress(person);
+        const bits = [person.name,pref + city];
         if (spouse || person.spouseStatus) bits.push(spouse ? '配偶者あり' : '配偶者 ' + person.spouseStatus);
         if (children || person.childrenStatus) bits.push(children ? '子ども ' + children + '人' : '子ども ' + person.childrenStatus);
         info.textContent = bits.filter(Boolean).join('　');
@@ -1092,9 +1167,9 @@
       if (subject.relation === '本人') rootPerson.pref = clientInput('pref')?.value || '';
       const rootPref = element('family-p1-pref');
       if (rootPref) rootPref.value = rootPerson.pref;
-      const rootSurname = element('family-p1-surname');
-      const rootGiven = element('family-p1-given');
-      if (rootSurname && rootGiven) [rootSurname.value,rootGiven.value] = personNameParts(rootPerson.name);
+      rootPerson.age = readAges().subject;
+      const rootSummary = element('family-p1-summary');
+      if (rootSummary) setRootSummary(rootSummary);
       refreshFamily();
     }
 
@@ -1114,20 +1189,38 @@
       showError('family-notice','');
       if (relation === '配偶者') delete parent.spouseStatus;
       if (personChildren.includes(relation)) delete parent.childrenStatus;
-      const person = {id:'p' + nextPerson++,parent:parent.id,relation,name:'',age:'',pref:parent.pref,city:parent.city};
+      const person = {id:'p' + nextPerson++,parent:parent.id,relation,name:'',age:'',pref:'',city:''};
       people.push(person);
       openedHouseholds.add(parent.id);
       if (parent === rootPerson && isChild(person)) openedHouseholds.add(person.id);
+      expandedPeople.add(person.id);
       renderHouseholds();
-      element('family-' + person.id + '-surname').focus();
+      element('family-' + person.id + '-age').focus();
+    }
+
+    function setRootSummary(target) {
+      target.replaceChildren(node('strong',['対象者',rootPerson.name].filter(Boolean).join('　')));
+      if (rootPerson.age) target.append(node('span','　' + ageText(rootPerson.age)));
     }
 
     function renderPerson(person, owner) {
-      const card = node('div','','person-card');
-      const title = node('div','','person-top');
-      title.append(node('strong',person.relation === '本人' ? '対象者' : person.relation));
-      if (person.parent) title.append(action('削除', () => removePerson(person)));
-      const rows = node('div','','person-fields');
+      const isRoot = person === rootPerson;
+      const card = node(isRoot ? 'div' : 'details','','person-card');
+      const title = node(isRoot ? 'div' : 'summary',isRoot ? '' : person.relation,isRoot ? 'person-reference' : '');
+      if (isRoot) {
+        title.id = 'family-p1-summary';
+        setRootSummary(title);
+      } else {
+        card.open = expandedPeople.has(person.id);
+        card.addEventListener('toggle',() => {
+          if (card.open) expandedPeople.add(person.id);
+          else expandedPeople.delete(person.id);
+        });
+      }
+      for (const event of ['focusin','pointerdown','change','input']) {
+        card.addEventListener(event,() => { currentFamilyPerson = person.id; });
+      }
+      const rows = node('div','','relative-fields');
       const locations = node('div','','address-fields');
       function control(key, label, options = null, showLabel = true) {
         const input = options ? makeSelect(options,person[key]) : document.createElement('input');
@@ -1135,60 +1228,80 @@
         if (!options) {
           input.type = 'text';
           input.value = person[key] || '';
-          input.maxLength = key === 'age' ? 3 : key === 'city' ? 60 : 50;
+          input.maxLength = key === 'city' ? 60 : 50;
           input.placeholder = label;
           input.autocomplete = 'off';
-          if (key === 'age') input.inputMode = 'numeric';
         }
         input.addEventListener(options ? 'change' : 'input', () => {
-          person[key] = key === 'age' ? input.value.trim().normalize('NFKC') : input.value.trim();
-          if (person === rootPerson && key === 'pref' && familySubject === '本人') clientInput('pref').value = person.pref;
+          person[key] = input.value.trim();
+          if (key === 'relation') title.textContent = person.relation;
+          if (isRoot && key === 'pref' && familySubject === '本人') clientInput('pref').value = person.pref;
           refreshFamily();
         });
         return [field(label,input,showLabel),input];
       }
-      if (isChild(person) || otherRelations.includes(person.relation)) {
-        const options = (isChild(person) ? personChildren : otherRelations).map(text => [text,text]);
-        const relation = control('relation','続柄',options)[0];
-        relation.classList.add('person-relation');
-        rows.append(relation);
-      }
-      const parts = personNameParts(person.name);
-      const names = ['surname','given'].map((key,index) => {
-        const input = document.createElement('input');
-        input.id = 'family-' + person.id + '-' + key;
-        input.type = 'text';
-        input.autocomplete = 'off';
-        input.maxLength = 50;
-        input.value = parts[index];
-        input.placeholder = index ? '名' : '姓';
-        rows.append(field(input.placeholder,input,false));
-        return input;
-      });
-      for (const input of names) input.addEventListener('input',() => {
-        person.name = names.map(part => part.value.trim()).filter(Boolean).join('　');
-        if (person === rootPerson && familySubject === '本人') clientInput('name').value = person.name;
-        else if (person === rootPerson && familySubject) element('subject-name').value = person.name;
-        refreshFamily();
-      });
-      rows.append(control('age','年齢',ageOptions)[0]);
-      const prefectures = config.questions.find(q => q.column === '地域（県）').choices;
-      const [prefField,pref] = control('pref','都道府県',[['','都道府県'],...prefectures.map(text => [text,text])],false);
-      const [cityField,city] = control('city','市区町村',null,false);
-      locations.append(prefField,cityField);
-      const actions = node('div','','person-actions');
-      if (person !== owner) {
-        actions.append(action('同じ住所', () => {
-          person.pref = owner.pref;
-          person.city = owner.city;
-          pref.value = person.pref;
-          city.value = person.city;
+      if (!isRoot) {
+        if (isChild(person) || otherRelations.includes(person.relation)) {
+          const options = (isChild(person) ? personChildren : otherRelations).map(text => [text,text]);
+          const relation = control('relation','続柄',options)[0];
+          relation.classList.add('person-relation');
+          rows.append(relation);
+        }
+        const heir = node('input');
+        heir.type = 'checkbox';
+        heir.checked = markedHeirs.has(person.id);
+        const heirLabel = node('label','','inline-check');
+        heirLabel.append(heir,node('span','相続人'));
+        const [nameField,name] = control('name','氏名（任意）');
+        nameField.classList.add('relative-name');
+        nameField.hidden = !heir.checked;
+        name.disabled = !heir.checked;
+        heir.addEventListener('change', () => {
+          if (heir.checked) markedHeirs.add(person.id);
+          else {
+            markedHeirs.delete(person.id);
+            person.name = name.value = '';
+          }
+          nameField.hidden = !heir.checked;
+          name.disabled = !heir.checked;
           refreshFamily();
-        }));
+        });
+        rows.append(heirLabel,control('age','年齢（任意）',ageOptions)[0],nameField);
       }
-      card.append(title,rows,locations,actions);
+      const prefectures = config.questions.find(q => q.column === '地域（県）').choices;
+      locations.append(
+        control('pref','都道府県',[['','都道府県'],...prefectures.map(text => [text,text])],false)[0],
+        control('city','市区町村',null,false)[0],
+      );
+      const body = node('div');
+      if (!isRoot) body.append(rows);
+      body.append(locations);
+      if (person !== owner) {
+        const choice = action('同じ住所',() => {
+          if (sameAddresses.has(person.id)) sameAddresses.delete(person.id);
+          else sameAddresses.set(person.id,owner.id);
+          updateAddress();
+          refreshFamily();
+        },'secondary address-choice');
+        function updateAddress() {
+          const same = sameAddresses.has(person.id);
+          const label = owner === rootPerson ? '対象者' : [owner.relation,owner.name].filter(Boolean).join(' ');
+          choice.textContent = label + 'と同じ住所';
+          choice.setAttribute('aria-pressed',same);
+          locations.hidden = same;
+        }
+        updateAddress();
+        body.append(choice);
+      }
+      if (!isRoot) {
+        const actions = node('div','','person-actions');
+        actions.append(action('削除',() => removePerson(person)));
+        body.append(actions);
+      }
+      card.append(title,body);
       return card;
     }
+
     function openHousehold(id) {
       const household = element('household-' + id);
       household.open = true;
@@ -1200,6 +1313,7 @@
       const section = node('details');
       section.id = 'household-' + person.id;
       section.open = openedHouseholds.has(person.id);
+      section.addEventListener('focusin',event => { if (event.target === section.querySelector('summary')) currentFamilyPerson = person.id; });
       section.addEventListener('toggle', () => {
         if (section.open) openedHouseholds.add(person.id);
         else openedHouseholds.delete(person.id);
@@ -1268,12 +1382,12 @@
         showError('family-error',valid ? '' : '「資料選択」で家系図を添付するか、「世帯ごとに入力」を選んでください。');
         return {value:'',valid};
       }
-      const cleanPeople = people.map(({spouseStatus,childrenStatus,...person}) => ({...person,
+      const cleanPeople = displayFamily().map(({spouseStatus,childrenStatus,...person}) => ({...person,
         ...(spouseStatus ? {spouseStatus} : {}), ...(childrenStatus ? {childrenStatus} : {})}));
       const value = JSON.stringify({ v:1, people:cleanPeople });
       let message = '';
-      if (people.some(person => person.name.length > 50)) {
-        message = '家族の氏名は姓と名を合わせて50文字以内で入力してください。';
+      if (cleanPeople.some(person => Array.from(person.name).length > 50)) {
+        message = '家族の氏名は50文字以内で入力してください。';
       } else if (value.length > 5000) message = '家族構成が長すぎます。入力を短くするか、家系図を添付してください。';
       showError('family-error',message);
       return {value,valid:!message};
@@ -1285,7 +1399,33 @@
           if (radio.checked) setFamilyMode(mode);
         });
       }
-      element('family-preview').addEventListener('toggle',refreshFamily);
+      const preview = element('family-preview');
+      const familySection = element('family-section');
+      familySection.addEventListener('pointerdown',() => familySection.setAttribute('data-family-pointer',''));
+      document.addEventListener('keydown',e => { if (e.key === 'Tab') familySection.removeAttribute('data-family-pointer'); });
+      function openPreview(current,trigger) {
+        previewContext = {current,trigger,x:scrollX,y:scrollY};
+        element('family-preview-title').textContent = current ? '入力した家系図' : '家系図の記入例';
+        const currentId = people.some(person => person.id === currentFamilyPerson) ? currentFamilyPerson : rootPerson.id;
+        preview.showModal();
+        const diagram = element('family-diagram');
+        renderFamilyDiagram(diagram,current ? displayFamily() : sampleFamily,current ? currentId : '');
+        const marker = diagram.querySelector('.tree-current');
+        if (marker) diagram.scrollLeft = Math.max(0,marker.offsetLeft - diagram.clientWidth / 2 + marker.clientWidth / 2);
+      }
+      element('family-preview-open').addEventListener('click',e => openPreview(true,e.currentTarget));
+      element('family-example-open').addEventListener('click',e => openPreview(false,e.currentTarget));
+      element('family-preview-close').addEventListener('click',() => preview.close());
+      preview.addEventListener('close',() => {
+        const previous = previewContext;
+        previewContext = undefined;
+        if (!previous) return;
+        previous.trigger.focus({preventScroll:true});
+        window.scrollTo(previous.x,previous.y);
+      });
+      window.visualViewport?.addEventListener('resize',() => {
+        element('family-section').classList.toggle('family-typing',window.innerHeight - window.visualViewport.height > 120);
+      });
       element('family-undo-button').addEventListener('click', () => {
         if (!removal) return;
         const root = removal[0];
@@ -1500,7 +1640,7 @@
       return {
         files,
         payload: {
-          page:config.page, website:element('website').value, answers, subject:readSubject(),
+          page:config.page, website:element('website').value, answers, subject:readSubject(), ages:readAges(),
           familyIndexes:files.flatMap((item,index) => item.family ? [index + 1] : []),
           formVersion:'046', sharingConsent:true, insuranceTypes:readInsurance(), assetsPartial:balance.partial,
           assetDetails:balance.details, contactEmails:readContactEmails(),
@@ -1580,7 +1720,9 @@
         ['クライアント氏名',get('お客さんの名前')],
         ['相続対策の対象者（被相続人）',payload.subject?.relation === '本人' ? get('お客さんの名前') : payload.subject?.name],
         ['クライアントから見た続柄',payload.subject?.other || payload.subject?.relation],
-        ['地域・年代',[get('地域（県）'),get('お客さんの年代')].filter(Boolean).join('・')],
+        ['クライアントの年齢',ageText(payload.ages?.client)],
+        ['対象者の年齢',payload.subject?.relation === '本人' ? '' : ageText(payload.ages?.subject)],
+        ['地域',get('地域（県）')],
         ['ご相談内容',get('相談したいこと')],
       ]);
       reviewGroup(container,'財産',reviewAssets(payload));
@@ -1633,6 +1775,11 @@
       form.reset();
       familyDrafts.clear();
       subjectNames.clear();
+      subjectAges.clear();
+      markedHeirs.clear();
+      sameAddresses.clear();
+      expandedPeople.clear();
+      currentFamilyPerson = rootPerson.id;
       familySubject = '';
       delete rootPerson.spouseStatus;
       delete rootPerson.childrenStatus;
@@ -1723,7 +1870,9 @@
       renderRelatedEmail('main');
       renderRelatedEmail('introducer');
       config.questions.forEach((question,index) => {
-        if (!questions[index]) questions[index] = renderQuestion(question,index);
+        if (question.column === 'お客さんの年代') {
+          questions[index] = {...emptyQuestion,read:() => ({value:ageDecade(readAges().client),valid:true})};
+        } else if (!questions[index]) questions[index] = renderQuestion(question,index);
       });
       initializeSubject();
       initializeFamily();
