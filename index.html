@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8">
-  <title>相続案件の相談フォーム</title>
+  <title>相続対策チーム 相談フォーム</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
@@ -100,6 +100,16 @@
     .help-contact a { color:#194e87; }
     button[aria-pressed=true].secondary { color:white; background:var(--navy); }
     #result p + p { margin-top: 8px; }
+    .review { display:grid; gap:16px; }
+    .review h2 { font-size:20px; }
+    .review h3 { margin:0 0 7px; font-size:16px; }
+    .review-group { border-top:1px solid #d8e0e9; padding-top:12px; }
+    .review-list { margin:0; }
+    .review-row { display:grid; grid-template-columns:minmax(74px,.34fr) minmax(0,1fr); gap:10px; padding:5px 0; }
+    .review-row dt { color:var(--muted); font-size:13px; }
+    .review-row dd { margin:0; overflow-wrap:anywhere; white-space:pre-wrap; }
+    .review-actions { display:grid; grid-template-columns:minmax(80px,1fr) minmax(0,2fr); gap:8px; }
+    .review-actions > button { width:100%; min-width:0; }
     @media (max-width: 400px) {
       h1, main { padding-inline: 16px; }
       .primary { width: 100%; }
@@ -167,36 +177,31 @@
       font-size:14px; font-weight:650; background:#edf3fa; border-radius:7px; }
     summary::-webkit-details-marker { display:none; }
     details[open] > summary::after { top:21px; transform:rotate(225deg); }
-    .family-tree { padding:8px; max-width:100%; overflow-x:auto; background:#f6f8fc; }
-    .family-tree ul { position:relative; display:flex; justify-content:center; gap:6px; padding:17px 0 0; margin:0; list-style:none; }
-    .family-tree > ul { width:max-content; min-width:100%; padding-top:0; }
-    .family-tree ul ul::before, .family-tree ul ul > li::after {
-      content:""; position:absolute; height:9px; left:50%; border-left:1px solid #56759b;
+    .family-tree { min-width:0; max-width:100%; padding:10px; overflow:auto; overscroll-behavior-inline:contain; background:#f6f8fc; }
+    .tree-layout { position:relative; isolation:isolate; width:max-content; min-width:100%; }
+    .tree-links { position:absolute; z-index:0; inset:0; width:100%; height:100%; pointer-events:none; }
+    .tree-links path {
+      fill:none; stroke:#52749a; stroke-width:1.5; stroke-linejoin:round; stroke-linecap:round;
+      vector-effect:non-scaling-stroke;
     }
-    .family-tree ul ul::before { top:0; }
-    .family-tree ul ul > li::after { top:-8px; height:8px; }
-    .family-tree ul ul > li::before {
-      content:""; position:absolute; width:calc(100% + 6px); left:0; top:-8px; border-top:1px solid #56759b;
-    }
-    .family-tree ul ul > li:first-child::before { left:50%; width:calc(50% + 6px); }
-    .family-tree ul ul > li:last-child::before { width:50%; }
-    .family-tree ul ul > li:only-child::before { border:0; }
-    .tree-pair { display:inline-flex; align-items:stretch; gap:10px; }
-    .tree-person { position:relative; display:grid; align-content:center; justify-items:center; min-width:61px;
-      padding:4px 3px; border:1px solid #c7d3e1; border-radius:7px; background:white; overflow-wrap:anywhere; font-size:11px; }
-    .tree-person + .tree-person::before {
-      content:""; position:absolute; width:11px; right:100%; top:50%; border-top:1px solid #56759b;
-    }
+    .family-tree ul { list-style:none; margin:0; padding:0; }
+    .family-tree .tree-branch { display:flex; flex-flow:column nowrap; align-items:center; min-width:max-content; }
+    .family-tree .tree-children { display:flex; align-items:flex-start; gap:12px; padding-top:28px; }
+    .tree-pair { display:flex; align-items:stretch; justify-content:center; gap:14px; }
+    .tree-person { position:relative; z-index:1; display:grid; align-content:center; justify-items:center;
+      min-width:64px; max-width:118px; padding:5px; gap:1px; text-align:center;
+      border:1px solid #c7d3e1; border-radius:7px; background:white; overflow-wrap:anywhere; font-size:11px; }
     .tree-person strong { font-size:13px; }
     .tree-person small, .tree-address { font-size:10px; }
-    .tree-address { white-space:nowrap; }
+    .tree-address { white-space:normal; }
     .tree-root { background:#e9eff6; border-color:#5681b4; }
-    .tree-other { margin-top:8px; font-size:12px; }
+    .tree-other { margin-top:10px; font-size:12px; text-align:center; }
+    .tree-other-people { display:flex; justify-content:center; align-items:stretch; gap:6px; }
     .household-body { padding:8px; }
     .household-summary { display:block; font-size:12px; font-weight:400; color:var(--muted); }
     .person-card { padding:8px; border:1px solid #d8e0e9; border-radius:7px; min-width:0; }
     .person-top { display:flex; align-items:center; justify-content:space-between; gap:4px; margin-bottom:4px; }
-    .person-fields { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,.85fr); gap:6px; }
+    .person-fields { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,.85fr); align-items:end; gap:6px; }
     .person-relation { grid-column:1 / -1; }
     .person-fields :is(input, select), .address-fields :is(input, select) { padding-inline-start:6px; }
     .address-fields { margin-top:6px; }
@@ -209,10 +214,10 @@
   </style>
 </head>
 <body>
-  <header><h1><img class="form-logo" alt="" width="36" height="36" src="data:image/png;base64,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">相続案件の相談フォーム</h1></header>
+  <header><h1><img class="form-logo" alt="" width="36" height="36" src="data:image/png;base64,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">相続対策チーム 相談フォーム</h1></header>
   <main id="intake-main">
     <form id="intake-form" autocomplete="off" novalidate hidden>
-      <p class="intro">相続対策チームへの相談フォームです。わかる範囲で入力・送信してください。その後、相続対策チームよりお電話差し上げます。</p>
+      <p class="intro">わかる範囲で入力・送信してください。内容確認後、相続対策チームよりご連絡差し上げます。</p>
       <fieldset id="form-fields" aria-label="ご相談の内容">
         <section class="contact-fields" aria-labelledby="contacts-title">
           <h2 id="contacts-title">担当FP・関係者</h2>
@@ -279,17 +284,27 @@
           <p id="sharing-error" class="error" role="alert" hidden></p>
         </div>
       </fieldset>
-      <button id="send-intake" class="primary" type="submit" disabled>送信</button>
+      <button id="review-open" class="primary" type="button" disabled>入力内容を確認</button>
     </form>
+    <section id="intake-review" class="review" aria-labelledby="review-title" hidden>
+      <h2 id="review-title" tabindex="-1">この内容で送信しますか？</h2>
+      <p class="help">修正する場合は「戻る」を押してください。</p>
+      <div id="review-content"></div>
+      <div class="review-actions">
+        <button id="review-back" class="secondary" type="button">戻る</button>
+        <button id="send-intake" class="primary" type="button">送信</button>
+      </div>
+    </section>
     <section class="feedback" aria-label="送信状況">
       <p id="intake-progress-text" role="status">読み込み中</p>
       <progress id="intake-progress" aria-labelledby="intake-progress-text" hidden></progress>
       <p id="intake-error" class="error" role="alert" hidden></p>
-      <p id="retry-help" hidden>相談の中身は届いています。このページを閉じずに「もう一度送る」を押すか、表示のメールアドレスに送ってください。</p>
+      <p id="retry-help" hidden>このページを閉じずに「もう一度送る」を押してください。</p>
       <button id="retry-send" class="primary" type="button" hidden>もう一度送る</button>
     </section>
     <section id="result" tabindex="-1" hidden>
-      <h2>送信しました。相続対策チームよりお電話差し上げます。</h2>
+      <h2>送信しました。</h2>
+      <p>内容確認後、相続対策チームよりご連絡差し上げます。</p>
     </section>
     <footer id="form-contact" class="help-contact" aria-label="連絡先" hidden>
       <strong>【相続対策チーム】</strong>
@@ -304,6 +319,9 @@
     let config;
     const form = element('intake-form');
     const fields = element('form-fields');
+    const review = element('intake-review');
+    const reviewOpen = element('review-open');
+    const reviewBack = element('review-back');
     const send = element('send-intake');
     const retry = element('retry-send');
     const progress = element('intake-progress');
@@ -318,6 +336,9 @@
     let sending = false;
     let ticket;
     let pending = [];
+    let draft;
+    let submissionStarted = false;
+    let submitted = false;
 
     function refreshErrorContact() {
       const contact = element('form-contact');
@@ -573,7 +594,7 @@
       if (question.column === '担当FPの電話') question = { ...question, required:true, phone:true };
       if (question.column === 'お客さんの名前') question = { ...question, label:'クライアント氏名', placeholder:'山田 太郎' };
       if (question.column === '相談したいこと') question = { ...question, label:'ご相談内容',
-        help:'（例）自宅と預金をどう分ける？' };
+        placeholder:'（例）自宅と預金をどう分ける？', help:'' };
       if (question.email && question.displayGroup) question = { ...question, label:'メール' };
       if (splitNames.has(question.column)) return renderSplitName(question, index);
       const isAssets = question.column === '財産の種類';
@@ -687,28 +708,27 @@
 
     function renderSplitName(question, index) {
       const wrapper = node('fieldset','','question split-name');
-      const label = node('legend','氏名');
-      label.append(node('span','必須','required'));
+      wrapper.setAttribute('aria-label','氏名（必須）');
       const row = node('div','','split-fields');
       const error = node('p','','error');
       error.id = 'split-error-' + index;
       error.hidden = true;
-      const [surname, given] = ['姓','名'].map((text,i) => {
+      const [surname, given] = ['姓','名'].map(text => {
         const input = document.createElement('input');
         input.type = 'text';
         input.autocomplete = 'off';
         input.required = true;
         input.maxLength = 49;
-        input.placeholder = i ? '太郎' : '山田';
+        input.placeholder = text;
         input.setAttribute('aria-describedby', error.id);
         input.addEventListener('input', () => {
           error.hidden = true;
           input.removeAttribute('aria-invalid');
         });
-        row.append(field(text,input));
+        row.append(field(text,input,false));
         return input;
       });
-      wrapper.append(label,row,error);
+      wrapper.append(row,error);
       element('contacts-' + question.displayGroup).append(wrapper);
       return {
         focus: () => (surname.value.trim() ? given : surname).focus(),
@@ -788,7 +808,75 @@
       ['p7','p3','長女','結衣','不明','神奈川県','横浜市'],
     ].map(([id,parent,relation,name,age,pref,city]) => ({id,parent,relation,name,age,pref,city}));
 
+    function familyLinkSegments(person, spouse, children) {
+      const centerX = box => (box.left + box.right) / 2;
+      const segments = [];
+      let parentX = centerX(person);
+      let originY = person.bottom;
+      if (spouse) {
+        parentX = (person.right + spouse.left) / 2;
+        originY = (Math.max(person.top,spouse.top) + Math.min(person.bottom,spouse.bottom)) / 2;
+        segments.push([person.right,originY,spouse.left,originY]);
+      }
+      if (!children.length) return segments;
+      const parentBottom = Math.max(person.bottom,spouse?.bottom ?? person.bottom);
+      const childTop = Math.min(...children.map(child => child.top));
+      if (childTop <= parentBottom) return segments;
+      const railY = (parentBottom + childTop) / 2;
+      const columns = children.map(centerX);
+      segments.push([parentX,originY,parentX,railY]);
+      segments.push([Math.min(parentX,...columns),railY,Math.max(parentX,...columns),railY]);
+      children.forEach((child,index) => segments.push([columns[index],railY,columns[index],child.top]));
+      return segments;
+    }
+
+    const familyDiagramCleanups = new WeakMap();
+    function connectFamilyDiagram(target, layout, svg, relationships) {
+      const svgNS = 'http://www.w3.org/2000/svg';
+      let frame = null;
+      const draw = () => {
+        frame = null;
+        const bounds = layout.getBoundingClientRect();
+        if (!bounds.width || !bounds.height) return;
+        const rect = card => {
+          const {left,right,top,bottom} = card.getBoundingClientRect();
+          return {left:left-bounds.left,right:right-bounds.left,top:top-bounds.top,bottom:bottom-bounds.top};
+        };
+        const instructions = relationships.flatMap(({person,spouse,children}) =>
+          familyLinkSegments(rect(person),spouse ? rect(spouse) : null,children.map(rect)));
+        const links = document.createElementNS(svgNS,'path');
+        links.setAttribute('d',instructions.filter(([x1,y1,x2,y2]) => x1!==x2 || y1!==y2)
+          .map(([x1,y1,x2,y2]) => 'M '+x1+' '+y1+' L '+x2+' '+y2).join(' '));
+        svg.setAttribute('viewBox','0 0 '+bounds.width+' '+bounds.height);
+        svg.replaceChildren(links);
+      };
+      const redraw = () => {
+        if (frame === null) frame = requestAnimationFrame(draw);
+      };
+      const details = target.closest('details');
+      details?.addEventListener('toggle',redraw);
+      let observer;
+      if (typeof ResizeObserver === 'function') {
+        observer = new ResizeObserver(redraw);
+        observer.observe(target);
+        observer.observe(layout);
+        layout.querySelectorAll('.tree-person').forEach(card => observer.observe(card));
+      } else {
+        window.addEventListener('resize',redraw);
+      }
+      familyDiagramCleanups.set(target,() => {
+        if (frame !== null) cancelAnimationFrame(frame);
+        observer?.disconnect();
+        details?.removeEventListener('toggle',redraw);
+        if (!observer) window.removeEventListener('resize',redraw);
+      });
+      redraw();
+    }
+
     function renderFamilyDiagram(target, list) {
+      familyDiagramCleanups.get(target)?.();
+      const scroll = target.scrollLeft;
+      const relationships = [];
       function card(person) {
         const box = node('div','','tree-person' + (person.parent ? '' : ' tree-root'));
         box.append(node('small',person.relation === '本人' ? 'ご本人' : person.relation),
@@ -798,31 +886,47 @@
         return box;
       }
       function branch(person) {
-        const item = node('li');
+        const item = node('li','','tree-branch');
         const members = familyChildren(person.id,list);
         const pair = node('div','','tree-pair');
-        pair.append(card(person));
         const spouse = members.find(relative => relative.relation === '配偶者');
-        if (spouse) pair.append(card(spouse));
+        const anchors = {person:card(person),spouse:spouse ? card(spouse) : null,children:[]};
+        pair.append(anchors.person);
+        if (anchors.spouse) pair.append(anchors.spouse);
         item.append(pair);
         const children = members.filter(isChild);
         if (children.length) {
-          const row = node('ul');
-          row.append(...children.map(branch));
+          const row = node('ul','','tree-children');
+          for (const child of children) {
+            const childBranch = branch(child);
+            anchors.children.push(childBranch.card);
+            row.append(childBranch.item);
+          }
           item.append(row);
         }
         const relatives = members.filter(relative => otherRelations.includes(relative.relation));
         if (relatives.length) {
           const others = node('div','','tree-other');
           others.append(node('p','その他の家族'));
-          for (const relative of relatives) others.append(card(relative));
+          const relativesRow = node('div','','tree-other-people');
+          for (const relative of relatives) relativesRow.append(card(relative));
+          others.append(relativesRow);
           item.append(others);
         }
-        return item;
+        relationships.push(anchors);
+        return {item,card:anchors.person};
       }
+      const layout = node('div','','tree-layout');
       const tree = node('ul');
-      tree.append(branch(list[0]));
-      target.replaceChildren(tree);
+      tree.append(branch(list[0]).item);
+      const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+      svg.classList.add('tree-links');
+      svg.setAttribute('aria-hidden','true');
+      svg.setAttribute('focusable','false');
+      layout.append(svg,tree);
+      target.replaceChildren(layout);
+      target.scrollLeft = scroll;
+      connectFamilyDiagram(target,layout,svg,relationships);
     }
 
     function refreshFamily() {
@@ -920,7 +1024,8 @@
         input.autocomplete = 'off';
         input.maxLength = 50;
         input.value = parts[index];
-        rows.append(field(index ? '名' : '姓',input));
+        input.placeholder = index ? '名' : '姓';
+        rows.append(field(input.placeholder,input,false));
         return input;
       });
       for (const input of names) input.addEventListener('input',() => {
@@ -1141,12 +1246,12 @@
     }
 
     async function addMaterials(input, family = false) {
-      if (preparing || sending || ticket) return;
+      if (preparing || submissionStarted) return;
       const selected = [...input.files];
       input.value = '';
       if (!selected.length) return;
       preparing = true;
-      send.disabled = true;
+      reviewOpen.disabled = true;
       fields.disabled = true;
       progressText.textContent = '資料を準備しています';
       const errorId = family ? 'family-error' : 'materials-error';
@@ -1181,7 +1286,7 @@
       } finally {
         progressText.textContent = '';
         fields.disabled = false;
-        send.disabled = !element('sharing-consent').checked;
+        reviewOpen.disabled = !element('sharing-consent').checked;
         preparing = false;
         refreshErrorContact();
       }
@@ -1243,8 +1348,123 @@
       }
     }
 
-    function complete() {
+    function createIntakeDraft(answers) {
+      const files = attachments.filter(item => !item.family || familyMode === 'file');
+      const balance = calculateTotal();
+      return {
+        files,
+        payload: {
+          page:config.page, website:element('website').value, answers,
+          familyIndexes:files.flatMap((item,index) => item.family ? [index + 1] : []),
+          formVersion:'046', sharingConsent:true, insuranceTypes:readInsurance(), assetsPartial:balance.partial,
+          assetDetails:balance.details, contactEmails:readContactEmails(),
+        },
+      };
+    }
+
+    function reviewGroup(container, title, rows) {
+      const values = rows.filter(([,value]) => value !== '' && value != null);
+      if (!values.length) return;
+      const group = node('section','','review-group');
+      const list = node('dl','','review-list');
+      for (const [label,value] of values) {
+        const row = node('div','','review-row');
+        row.append(node('dt',label),node('dd',value));
+        list.append(row);
+      }
+      group.append(node('h3',title),list);
+      container.append(group);
+    }
+
+    function reviewMoney(amount) {
+      return amount === null ? '不明' : '約' + amount.toLocaleString('ja-JP') + '万円';
+    }
+
+    function reviewAssets(payload) {
+      const { mode, items, manualTotal, totalUnknown } = payload.assetDetails;
+      const known = items.filter(item => item.type !== '借入' && item.amount !== null);
+      const subtotal = known.length ? known.reduce((sum,item) => sum + Math.round(item.amount * 100),0) / 100 : null;
+      const total = totalUnknown ? null : (manualTotal ?? subtotal);
+      const rows = [
+        ['入力方法',mode === 'total' ? '総額のみ' : '内訳から計算'],
+        ['判明分の小計',mode === 'breakdown' && subtotal !== null ? reviewMoney(subtotal) : ''],
+        ['おおまかな総額',total === null && !totalUnknown ? '' : reviewMoney(total)],
+      ];
+      if (payload.assetsPartial && mode === 'breakdown') rows.push(['不明分','金額が不明な財産があります。']);
+      for (const item of items) {
+        const label = item.type === '生命保険' ? '死亡保険金' : item.type === '借入' ? '借入（合計の対象外）' : item.type;
+        rows.push([label,reviewMoney(item.amount)]);
+        if (item.type === '生命保険') {
+          rows.push(['生命保険の種類',payload.insuranceTypes.join('、')],
+            ['解約返戻金（合計の対象外）',reviewMoney(item.surrender)]);
+        }
+      }
+      return rows;
+    }
+
+    function reviewFamily(answer, files) {
+      const materialRows = files.map(file => [file.family ? '家系図' : '添付資料',file.name]);
+      if (!answer) return materialRows;
+      const { people:family } = JSON.parse(answer);
+      const byId = new Map(family.map(person => [person.id,person]));
+      const rows = family.map(person => {
+        const parent = byId.get(person.parent);
+        const title = parent ? (parent.name || parent.relation) + 'から見た' + person.relation : 'ご本人';
+        const age = person.age === '不明' ? '年齢不明' : person.age && person.age + '歳';
+        const body = [person.name,age,person.pref + person.city,
+          person.spouseStatus && '配偶者 ' + person.spouseStatus,
+          person.childrenStatus && '子ども ' + person.childrenStatus].filter(Boolean).join('　');
+        return [title,body || '未入力'];
+      });
+      return [...rows,...materialRows];
+    }
+
+    function renderReview(current) {
+      const { payload, files } = current;
+      const get = column => payload.answers[config.questions.findIndex(question => question.column === column)] || '';
+      const container = element('review-content');
+      container.replaceChildren();
+      const contactRow = (name,phone,email) => [name,phone,email].filter(Boolean).join('\n');
+      reviewGroup(container,'担当FP・関係者',[
+        ['担当FP',contactRow(get('担当FP'),get('担当FPの電話'),get('担当FPのメール'))],
+        ['メイン',contactRow(get('メインの氏名'),get('メインの電話番号'),payload.contactEmails.main)],
+        ['紹介者',contactRow(get('紹介者の氏名'),get('紹介者の電話番号'),payload.contactEmails.introducer)],
+      ]);
+      reviewGroup(container,'ご相談情報',[
+        ['クライアント氏名',get('お客さんの名前')],
+        ['地域・年代',[get('地域（県）'),get('お客さんの年代')].filter(Boolean).join('・')],
+        ['ご相談内容',get('相談したいこと')],
+      ]);
+      reviewGroup(container,'財産',reviewAssets(payload));
+      reviewGroup(container,'家族構成・添付資料',reviewFamily(get('ご家族のこと'),files));
+      reviewGroup(container,'同意',[['お客様情報の共有','同意済み']]);
+    }
+
+    function openReview(answers) {
+      draft = createIntakeDraft(answers);
+      renderReview(draft);
       form.hidden = true;
+      review.hidden = false;
+      refreshErrorContact();
+      element('review-title').focus();
+    }
+
+    function backFromReview() {
+      if (submissionStarted) return;
+      review.hidden = true;
+      draft = undefined;
+      element('review-content').replaceChildren();
+      form.hidden = false;
+      refreshErrorContact();
+      reviewOpen.focus();
+    }
+
+    function complete() {
+      submitted = true;
+      form.hidden = true;
+      review.hidden = true;
+      draft = undefined;
+      element('review-content').replaceChildren();
       retry.hidden = true;
       progress.hidden = true;
       progressText.textContent = '';
@@ -1257,7 +1477,10 @@
       people = [rootPerson];
       removal = undefined;
       element('households').replaceChildren();
-      element('family-diagram').replaceChildren();
+      const diagram = element('family-diagram');
+      familyDiagramCleanups.get(diagram)?.();
+      familyDiagramCleanups.delete(diagram);
+      diagram.replaceChildren();
       renderMaterials();
       form.reset();
       const result = element('result');
@@ -1265,9 +1488,13 @@
       result.focus();
     }
 
-    async function sendIntake(answers) {
-      if (sending || preparing) return;
+    async function sendIntake() {
+      if (sending || preparing || submitted || !draft) return;
       sending = true;
+      submissionStarted = true;
+      reviewOpen.disabled = true;
+      review.hidden = true;
+      form.hidden = true;
       fields.disabled = true;
       send.disabled = true;
       retry.hidden = true;
@@ -1276,22 +1503,18 @@
       try {
         if (!ticket) {
           progressText.textContent = '相談を送っています';
-          const selectedFiles = attachments.filter(item => !item.family || familyMode === 'file');
-          const familyIndexes = selectedFiles.flatMap((item,index) => item.family ? [index + 1] : []);
-          const response = await rpc('submitIntake', {
-            page:config.page, website:element('website').value, answers, familyIndexes,
-            formVersion:'046', sharingConsent:true, insuranceTypes:readInsurance(), assetsPartial:calculateTotal().partial,
-            assetDetails:calculateTotal().details, contactEmails:readContactEmails(),
-          });
+          const response = await rpc('submitIntake',draft.payload);
+          if (response.finished === true) return complete();
+          if (typeof response.ticket !== 'string' || !response.ticket) {
+            throw new Error('受付結果を確認できませんでした。');
+          }
           ticket = response.ticket;
-          if (!ticket) return complete();
-          pending = selectedFiles.map((item, index) => ({ ...item, index: index + 1, offset: 0 }));
-          form.hidden = true;
+          pending = draft.files.map((item,index) => ({...item,index:index + 1,offset:0}));
         }
         const failed = [];
         if (pending.length) {
           progress.hidden = false;
-          const totalFiles = attachments.filter(item => !item.family || familyMode === 'file').length;
+          const totalFiles = draft.files.length;
           progress.max = totalFiles;
           progress.value = totalFiles - pending.length;
           for (const item of pending) {
@@ -1313,16 +1536,12 @@
         complete();
       } catch (error) {
         showError('intake-error', error.message, true);
-        if (ticket) {
-          element('retry-help').hidden = false;
-          retry.hidden = false;
-          retry.focus();
-        }
+        element('retry-help').hidden = false;
+        retry.hidden = false;
+        retry.focus();
       } finally {
         sending = false;
         refreshErrorContact();
-        fields.disabled = Boolean(ticket);
-        send.disabled = Boolean(ticket) || !element('sharing-consent').checked;
         progress.hidden = true;
         progressText.textContent = '';
       }
@@ -1352,7 +1571,7 @@
       initializeFamily();
       const sharing = element('sharing-consent');
       sharing.addEventListener('change', () => {
-        send.disabled = !sharing.checked;
+        reviewOpen.disabled = !sharing.checked;
         showError('sharing-error','');
       });
       const pickers = [['choose-materials', 'materials-picker', false], ['take-photo', 'camera-picker', false],
@@ -1364,9 +1583,9 @@
       const mobile = /iPhone|iPad|Android/.test(navigator.userAgent) ||
         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       element('take-photo').hidden = element('take-family-photo').hidden = !mobile;
-      form.addEventListener('submit', event => {
-        event.preventDefault();
-        if (sending || preparing || ticket) return;
+      form.addEventListener('submit',event => event.preventDefault());
+      reviewOpen.addEventListener('click', () => {
+        if (preparing || submissionStarted || !review.hidden) return;
         if (!sharing.checked) {
           showError('sharing-error','内容を確認し、同意にチェックを入れてください。');
           sharing.focus();
@@ -1376,9 +1595,11 @@
         const invalid = answers.findIndex(answer => !answer.valid);
         if (invalid >= 0) return questions[invalid].focus();
         if (!validateContactEmails()) return;
-        sendIntake(answers.map(answer => answer.value));
+        openReview(answers.map(answer => answer.value));
       });
-      retry.addEventListener('click', () => sendIntake());
+      reviewBack.addEventListener('click',backFromReview);
+      send.addEventListener('click',sendIntake);
+      retry.addEventListener('click',sendIntake);
       form.hidden = false;
     }
 
