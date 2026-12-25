@@ -33,6 +33,9 @@
     .required, .error { color: var(--error); }
     .required { font-size: 14px; font-weight: 550; margin-inline-start: 8px; }
     input, textarea, select, button { font: inherit; }
+    :is(input[placeholder], textarea[placeholder])::placeholder {
+      color: #657287; font-size: 14px; opacity: 1;
+    }
     input[type=text], input[type=email], input[type=tel], textarea, select {
       display: block; width: 100%; padding: 9px 11px; min-height: 46px;
       border: 1px solid var(--border); border-radius: 6px; background: #fff; color: var(--navy);
@@ -119,7 +122,9 @@
     .contact-role { margin: 0; padding: 0 0 .65rem; min-width: 0; }
     .contact-role + .contact-role { margin-top: .45rem; border-top: 1px solid #dbe3ed; padding-top: .6rem; }
     .contact-role h3 { margin: 0 0 .45rem; font-size: 1.05rem; }
-    .contact-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem .9rem; }
+    .contact-group { display: grid; grid-template-columns: minmax(0, 43fr) minmax(0, 57fr); gap: .55rem .9rem; }
+    .contact-group .contact-phone { grid-column: 1; grid-row: 2; }
+    .contact-group .contact-email { grid-column: 2; grid-row: 2; }
     .contact-group .question { min-width: 0; margin: 0; }
     .contact-group .question > label { white-space:nowrap; }
     @media (max-width: 500px) {
@@ -128,6 +133,16 @@
       .contact-group :is(input[type=email], input[type=tel]) { padding-inline:7px; }
       .contact-group .required { margin-inline-start:4px; font-size:11px; }
       .contact-group .optional { font-size:11px; }
+    }
+    @media (max-width: 400px) {
+      .contact-fields { margin-inline:-6px; padding-inline:5px; }
+      .contact-group { column-gap:6px; }
+      .contact-group :is(input[type=email], input[type=tel]) { padding-inline:5px; }
+    }
+    @media (max-width: 359px) {
+      .contact-group { grid-template-columns: minmax(0, 1fr); }
+      .contact-group :is(.contact-phone, .contact-email) { grid-column: auto; grid-row: auto; }
+      .contact-group .contact-phone { grid-row: 2; }
     }
     header h1 { display:flex; align-items:center; gap:10px; }
     .form-logo { flex:none; border-radius:8px; }
@@ -153,6 +168,13 @@
     .mode-switch { gap:0; margin:10px 0 14px; background:#e9eff6; border-radius:8px; }
     .mode-switch button { padding-inline:4px; border-color:#c7d3e1; font-size:14px; background:transparent; }
     .mode-switch button[aria-pressed=true] { background:var(--navy); border-color:var(--navy); color:white; }
+    .family-method { display:flex; flex-wrap:wrap; gap:0 12px; margin:3px 0 10px; }
+    .family-method label {
+      display:flex; flex:1 0 max-content; align-items:center; gap:7px;
+      min-height:44px; font-size:14px; cursor:pointer;
+    }
+    .family-method input { flex:none; width:17px; height:17px; margin:0; accent-color:#245f9c; }
+    .family-method label:has(input:focus-visible) { outline:2px solid #2462a5; outline-offset:1px; }
     .consent .choice-content { align-items:flex-start; font-size:14px; padding:12px; }
     .consent .choice-mark { margin-top:2px; }
     .assets { display:grid; gap:8px; }
@@ -240,10 +262,10 @@
         </div>
         <section id="family-section" class="family-fields" aria-labelledby="family-title">
           <h2 id="family-title">家族構成</h2>
-          <div class="mode-switch" role="group" aria-label="家族構成の入力方法">
-            <button id="family-mode-file" type="button" aria-pressed="true" aria-controls="family-file">家系図を添付</button>
-            <button id="family-mode-entry" type="button" aria-pressed="false" aria-controls="family-entry">世帯ごとに入力</button>
-          </div>
+          <fieldset class="family-method" aria-label="家族構成の入力方法">
+            <label><input id="family-mode-file" name="family-method" type="radio" value="file" aria-controls="family-file" checked>家系図を添付</label>
+            <label><input id="family-mode-entry" name="family-method" type="radio" value="entry" aria-controls="family-entry">世帯ごとに入力</label>
+          </fieldset>
           <div id="family-file" class="family-panel">
             <input id="family-picker" type="file" multiple accept="image/*,.pdf" hidden>
             <input id="family-camera" type="file" accept="image/*" capture="environment" hidden>
@@ -689,6 +711,8 @@
       const group = question.displayGroup ? element('contacts-' + question.displayGroup) : null;
       const parent = group || element('questions');
       parent.append(wrapper);
+      if (group && controls[0].type === 'tel') wrapper.classList.add('contact-phone');
+      if (group && controls[0].type === 'email') wrapper.classList.add('contact-email');
       if (question.column === 'お客さんの名前') controls[0].addEventListener('input', syncFamilyRoot);
       if (question.column === '地域（県）') controls[0].addEventListener('change', syncFamilyRoot);
       return {
@@ -745,7 +769,7 @@
     }
 
     function renderRelatedEmail(group) {
-      const wrapper = node('div','','question');
+      const wrapper = node('div','','question contact-email');
       const label = node('label','メール');
       label.append(node('span','（任意）','optional'));
       const input = document.createElement('input');
@@ -1109,7 +1133,7 @@
     function setFamilyMode(mode) {
       familyMode = mode;
       for (const key of ['file','entry']) {
-        element('family-mode-' + key).setAttribute('aria-pressed', key === mode);
+        element('family-mode-' + key).checked = key === mode;
         element('family-' + key).hidden = key !== mode;
       }
       if (mode === 'entry') {
@@ -1141,8 +1165,12 @@
       return {value,valid:!message};
     }
     function initializeFamily() {
-      element('family-mode-file').addEventListener('click', () => setFamilyMode('file'));
-      element('family-mode-entry').addEventListener('click', () => setFamilyMode('entry'));
+      for (const mode of ['file','entry']) {
+        const radio = element('family-mode-' + mode);
+        radio.addEventListener('change', () => {
+          if (radio.checked) setFamilyMode(mode);
+        });
+      }
       element('family-preview').addEventListener('toggle',refreshFamily);
       element('family-undo-button').addEventListener('click', () => {
         if (!removal) return;
