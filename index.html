@@ -198,8 +198,21 @@
     .family-example-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0 8px; }
     .family-example-heading h3 { margin:0; font-size:15px; }
     .family-example-heading button { background:white; min-height:44px; border-color:transparent; padding-inline:8px; font-size:14px; }
-    #family-example :is(.tree-person,.tree-person strong,.tree-person small,.tree-address) { font-size:14px; }
-    #family-example .tree-person { max-width:none; min-width:108px; }
+    .example-content { margin-inline:auto; max-width:540px; }
+    .example-chart { display:block; width:100%; height:auto; color:var(--navy); }
+    .example-chart .example-lines { fill:none; stroke:#647d99; stroke-width:1.4; }
+    .example-chart rect { fill:white; stroke:#a8bad1; }
+    .example-chart .example-deceased rect { fill:#ebedf0; stroke:#a3afbd; }
+    .example-chart text { fill:currentColor; text-anchor:middle; font-size:10px; }
+    .example-chart .example-name { font-size:12px; font-weight:700; }
+    .example-chart .example-role { fill:#405770; }
+    .example-chart .example-small { font-size:9px; }
+    .example-chart .example-death { font-weight:650; }
+    .example-notes { display:grid; gap:5px; padding:7px 4px 4px; font-size:12px; color:#42566f; }
+    .example-notes p { margin:0; }
+    .example-notes strong { color:var(--navy); font-size:13px; }
+    .example-notes .example-check { margin-top:5px; padding-top:8px; border-top:1px solid #c7d3e1; }
+    .family-dialog .example-content { min-width:545px; max-width:580px; }
     .tree-current { outline:2px solid #245f9c; outline-offset:2px; background:#eef5ff; }
     .family-preview-bar { position:sticky; bottom:env(safe-area-inset-bottom,0px); z-index:3; background:#edf3fa; padding:5px; border-radius:8px; }
     .family-preview-bar button { width:100%; }
@@ -342,7 +355,98 @@
           <section class="family-example-section" aria-labelledby="family-example-title">
             <div class="family-example-heading"><h3 id="family-example-title">家系図の記入例</h3>
               <button type="button" id="family-example-open">拡大</button></div>
-            <div id="family-example" class="family-tree" tabindex="0" role="region" aria-label="架空の家系図の記入例"></div>
+            <div id="family-example" class="family-tree" role="region" aria-label="架空の家系図の記入例">
+              <div class="example-content">
+                <svg class="example-chart" viewBox="12 107 366 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="対象者の夫婦と、子ども・孫の三世代の記入例">
+                  <desc>対象者の山田一郎と配偶者の花子には、長女の佐藤美咲、養子の山田健太、独身の長男の山田拓也がいる。長女の夫の佐藤直樹は2024年5月3日に48歳で死亡。長女の子は悠斗と結衣。養子の配偶者は山田彩で、子は氏名不明の長女。夫婦と養親子を二重線で結んでいる。</desc>
+                  <g class="example-lines">
+                    <path d="M181 143H209 M181 147H209"/> <!-- 対象者夫婦 -->
+                    <path d="M195 147V201 M125 219V201H335V219 M193 201V219 M197 201V219"/> <!-- 対象者夫婦から長女、養子、長男 -->
+                    <path d="M85 249H95 M85 253H95 M90 253V308 M50 328V308H130V328"/> <!-- 長女夫婦と子ども -->
+                    <path d="M225 249H235 M225 253H235 M230 253V328"/> <!-- 養子夫婦と子ども -->
+                  </g>
+                  <g transform="translate(113 113)">
+                    <rect x="-68" width="136" height="64" rx="6"/>
+                    <text class="example-role" y="14">対象者（被相続人）</text>
+                    <text class="example-name" y="28">山田 一郎</text>
+                    <text y="42">78歳</text>
+                    <text y="55">東京都　世田谷区</text>
+                  </g>
+                  <g transform="translate(277 113)">
+                    <rect x="-68" width="136" height="64" rx="6"/>
+                    <text class="example-role" y="14">配偶者</text>
+                    <text class="example-name" y="28">山田 花子</text>
+                    <text y="42">76歳</text>
+                    <text y="55">東京都　世田谷区</text>
+                  </g>
+                  <g class="example-deceased" transform="translate(52 219)">
+                    <rect x="-33" width="66" height="64" rx="6"/>
+                    <text class="example-role example-small" y="14">長女の夫</text>
+                    <text class="example-name" y="28">佐藤 直樹</text>
+                    <text class="example-small" textLength="54" lengthAdjust="spacingAndGlyphs" y="42">2024年5月3日</text>
+                    <text class="example-death example-small" y="55">死亡（48歳）</text>
+                  </g>
+                  <g transform="translate(125 219)">
+                    <rect x="-30" width="60" height="64" rx="6"/>
+                    <text class="example-role example-small" y="14">長女</text>
+                    <text class="example-name" y="28">佐藤 美咲</text>
+                    <text y="42">48歳</text>
+                    <text class="example-small" y="55">千葉県 柏市</text>
+                  </g>
+                  <g transform="translate(195 219)">
+                    <rect x="-30" width="60" height="64" rx="6"/>
+                    <text class="example-role example-small" y="14">養子</text>
+                    <text class="example-name" y="28">山田 健太</text>
+                    <text y="42">45歳</text>
+                    <text class="example-small" y="55">埼玉県 朝霞市</text>
+                  </g>
+                  <g transform="translate(265 219)">
+                    <rect x="-30" width="60" height="64" rx="6"/>
+                    <text class="example-role example-small" y="14">配偶者</text>
+                    <text class="example-name" y="28">山田 彩</text>
+                    <text y="42">44歳</text>
+                    <text class="example-small" y="55">埼玉県 朝霞市</text>
+                  </g>
+                  <g transform="translate(335 219)">
+                    <rect x="-30" width="60" height="64" rx="6"/>
+                    <text class="example-role example-small" y="14">長男（独身）</text>
+                    <text class="example-name" y="28">山田 拓也</text>
+                    <text y="42">42歳</text>
+                    <text class="example-small" y="55">東京都 練馬区</text>
+                  </g>
+                  <g transform="translate(50 328)">
+                    <rect x="-34" width="68" height="64" rx="6"/>
+                    <text class="example-role example-small" y="14">孫・長男</text>
+                    <text class="example-name" y="28">悠斗</text>
+                    <text y="42">20歳</text>
+                    <text class="example-small" y="55">千葉県 柏市</text>
+                  </g>
+                  <g transform="translate(130 328)">
+                    <rect x="-34" width="68" height="64" rx="6"/>
+                    <text class="example-role example-small" y="14">孫・長女</text>
+                    <text class="example-name" y="28">結衣</text>
+                    <text y="42">16歳</text>
+                    <text class="example-small" y="55">千葉県 柏市</text>
+                  </g>
+                  <g transform="translate(230 328)">
+                    <rect x="-38" width="76" height="64" rx="6"/>
+                    <text class="example-role" y="14">孫・長女</text>
+                    <text class="example-name" y="28">氏名不明</text>
+                    <text y="42">12歳</text>
+                    <text y="55">埼玉県 朝霞市</text>
+                  </g>
+                </svg>
+                <div class="example-notes">
+                  <p>夫婦は横の二重線、養親子は縦の二重線</p>
+                  <p>氏名が分からない場合は「氏名不明」と記入</p>
+                  <p>親と同じ姓の孫は、名のみで可</p>
+                  <p>死亡日・死亡時の年齢は、分かる範囲で記入</p>
+                  <p class="example-check"><strong>当てはまる場合は記入</strong></p>
+                  <p>前の結婚で生まれた子、亡くなった子とその子</p>
+                  <p>子がいない場合は、親・きょうだいも</p>
+                </div>
+              </div>
+            </div>
           </section>
           <div id="family-file" class="family-panel">
             <input id="family-picker" type="file" multiple accept="image/*,.pdf" hidden>
@@ -1096,11 +1200,6 @@
     const clientInput = key => element('question-' + config.questions.findIndex(q => q.column === clientColumns[key]));
     const familyChildren = (id, list = people) => list.filter(person => person.parent === id);
     const isChild = person => personChildren.includes(person.relation);
-    const sampleFamily = [
-      ['p1','','本人','山田 太郎','76','北海道','札幌市'],
-      ['p2','p1','配偶者','山田 和子','74','北海道','札幌市'],
-      ['p3','p1','子','山田 花子','45','東京都','新宿区'],
-    ].map(([id,parent,relation,name,age,pref,city]) => ({id,parent,relation,name,age,pref,city}));
     /** Intake triage. Request names only for candidates supported by entered facts. */
     function classifyFamily053(people) {
       const root = people.find(person => !person.parent);
@@ -1664,7 +1763,13 @@
         const currentId = people.some(person => person.id === currentFamilyPerson) ? currentFamilyPerson : rootPerson.id;
         preview.showModal();
         const diagram = element('family-diagram');
-        renderFamilyDiagram(diagram,current ? displayFamily() : sampleFamily,current ? currentId : '');
+        if (current) {
+          renderFamilyDiagram(diagram,displayFamily(),currentId);
+        } else {
+          diagram.replaceChildren(element('family-example').firstElementChild.cloneNode(true));
+          diagram.scrollTop = 0;
+          diagram.scrollLeft = 0;
+        }
         const marker = diagram.querySelector('.tree-current');
         if (marker) diagram.scrollLeft = Math.max(0,marker.offsetLeft - diagram.clientWidth / 2 + marker.clientWidth / 2);
       }
@@ -1697,7 +1802,6 @@
         removal = undefined;
         element('family-undo').hidden = true;
       });
-      renderFamilyDiagram(element('family-example'),sampleFamily);
     }
 
     function formatSize(bytes) {
