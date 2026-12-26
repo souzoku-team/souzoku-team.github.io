@@ -45,6 +45,7 @@
     }
     textarea { min-height: 104px; resize: vertical; }
     [aria-invalid=true] { border-color: var(--error) !important; }
+    [aria-invalid=true]:focus-visible { outline: none; }
     .choice { position: relative; display: block; cursor: pointer; }
     .choice + .choice { margin-top: 8px; }
     .choice input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
@@ -68,7 +69,7 @@
       border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg);
     }
     .choice input:focus-visible + .choice-content { outline: 2px solid #2462a5; outline-offset: 2px; }
-    .choice input[aria-invalid=true] + .choice-content { border-color: var(--error); }
+    .choice input[aria-invalid=true] + .choice-content { border-color: var(--error); outline: none; }
     fieldset:disabled .choice { cursor: default; }
     @media (forced-colors: active) {
       .choice input:not(:checked) + .choice-content .choice-mark { border-color: ButtonText; }
@@ -137,7 +138,6 @@
       .primary { width: 100%; }
     }
     .contact-fields { margin: 0 0 1.6rem; padding: 1.2rem; border: 1px solid #c7d3e1; border-radius: 10px; background: #fff; }
-    .contact-fields h2 { margin: 0 0 1rem; }
     .contact-role { margin: 0; padding: 0 0 .65rem; min-width: 0; }
     .contact-role + .contact-role { margin-top: .45rem; border-top: 1px solid #dbe3ed; padding-top: .6rem; }
     .contact-role h3 { margin: 0 0 .45rem; font-size: 1.05rem; }
@@ -287,6 +287,7 @@
     .subject-family-help { margin-top:3px; }
     .family-method input { flex:none; width:17px; height:17px; margin:0; accent-color:#245f9c; }
     .family-method label:has(input:focus-visible) { outline:2px solid #2462a5; outline-offset:1px; }
+    .family-method label:has(input[aria-invalid=true]) { outline:1px solid var(--error); outline-offset:0; }
     .consent .choice-content { align-items:flex-start; font-size:13px; line-height:1.6; padding:12px; }
     .consent .choice-mark { margin-top:2px; }
     .assets { display:grid; gap:8px; }
@@ -406,14 +407,13 @@
       <p class="intro">わかる範囲で入力・送信してください。内容確認後、相続対策チームよりご連絡差し上げます。</p>
       <p class="required-key"><span class="required" aria-hidden="true">※</span> 必須項目</p>
       <fieldset id="form-fields" aria-label="ご相談の内容">
-        <section class="contact-fields" aria-labelledby="contacts-title">
-          <h2 id="contacts-title">担当FP・関係者</h2>
+        <section class="contact-fields" aria-label="担当FP・関係者">
           <div class="contact-role" role="group" aria-labelledby="contact-fp-title">
             <h3 id="contact-fp-title">担当FP<span class="required" aria-label="氏名必須">※</span></h3>
             <div id="contacts-fp" class="contact-group"></div>
           </div>
           <div class="contact-role" role="group" aria-labelledby="contact-main-title">
-            <h3 id="contact-main-title">メイン<span class="required" aria-label="氏名必須">※</span></h3>
+            <h3 id="contact-main-title">メインサポート<span class="required" aria-label="氏名必須">※</span></h3>
             <div id="contacts-main" class="contact-group"></div>
           </div>
           <div class="contact-role" role="group" aria-labelledby="contact-introducer-title">
@@ -594,7 +594,7 @@
           <p id="sharing-error" class="error" role="alert" hidden></p>
         </div>
       </fieldset>
-      <button id="review-open" class="primary form-primary" type="button" disabled>入力内容を確認</button>
+      <button id="review-open" class="primary form-primary" type="button">入力内容を確認</button>
     </form>
     <section id="intake-review" class="review" aria-labelledby="review-title" hidden>
       <h2 id="review-title" tabindex="-1">この内容で送信しますか？</h2>
@@ -678,6 +678,16 @@
         target.dataset.contactNeeded = String(Boolean(message && contactNeeded));
         refreshErrorContact();
       }
+    }
+
+    function focusFirstError(question) {
+      const first = Array.from(form.querySelectorAll('[aria-invalid="true"]'))
+        .find(input => !input.disabled && !input.closest('[hidden]'));
+      if (!first) return question?.focus();
+      for (let details = first.closest('details'); details; details = details.parentElement.closest('details')) {
+        details.open = true;
+      }
+      first.focus();
     }
 
     function node(tag, text = '', className = '') {
@@ -1107,7 +1117,16 @@
       element('asset-mode-total').setAttribute('aria-pressed',mode === 'total');
       assetQuestion.hidden = mode === 'total';
       element('asset-subtotal').hidden = mode === 'total';
-      element('asset-manual-heading').textContent = mode === 'breakdown' ? '不明分を含む概算総額（任意）' : '財産のおおまかな総額';
+      const totalMode = mode === 'total';
+      const totalHeading = element('asset-manual-heading');
+      totalHeading.textContent = totalMode ? '財産のおおまかな総額' : '不明分を含む概算総額（任意）';
+      if (totalMode) {
+        const marker = node('span','※','required');
+        marker.setAttribute('aria-label','金額か不明の選択が必須');
+        totalHeading.append(marker);
+      }
+      element('asset-manual-total').setAttribute('aria-label',totalMode
+        ? '財産のおおまかな総額（万円、金額か不明の選択が必須）' : '不明分を含む概算総額（任意）（万円）');
       calculateTotal();
     }
 
@@ -1130,6 +1149,7 @@
       subtotalGroup.append(node('span','内訳で分かっている分','help'),output);
       const totalGroup = node('div','','asset-values asset-total-entry');
       const manual = makeAmount(totalGroup,'不明分を含む概算総額（任意）');
+      manual.id = 'asset-manual-total';
       totalGroup.firstElementChild.id = 'asset-manual-heading';
       const totalLabel = node('p','','asset-final');
       totalLabel.setAttribute('aria-live','polite');
@@ -1140,6 +1160,7 @@
       wrapper.append(subtotalGroup,totalGroup);
       element('questions').append(wrapper);
       let invalidInput;
+      let checkedForReview = false;
       calculateTotal = () => {
         let missing = 0;
         let count = 0;
@@ -1148,11 +1169,18 @@
         const otherItems = [];
         let problem = '';
         invalidInput = undefined;
-        function readAmount(input) {
+        function markError(input, invalid, message = '') {
+          input.setAttribute('aria-invalid',invalid);
+          if (invalid && !invalidInput) {
+            invalidInput = input;
+            problem = message;
+          }
+        }
+        function readAmount(input, requiredMessage = '') {
           const value = amountValue(input);
           const invalid = Number.isNaN(value);
-          input.setAttribute('aria-invalid',invalid);
-          if (invalid) invalidInput ||= input;
+          const missing = Boolean(requiredMessage && value === null && !input.disabled);
+          markError(input,invalid || (checkedForReview && missing),missing ? requiredMessage : '');
           return invalid || value === null ? null : value / 100;
         }
         if (assetMode === 'breakdown') {
@@ -1164,15 +1192,9 @@
               let unknownCount = 0;
               for (const other of otherAssetRows) {
                 const name = other.name.value.trim();
-                const amount = readAmount(other.amount);
-                if (!invalidInput && (!name || Array.from(name).length > 80)) {
-                  invalidInput = other.name;
-                  problem = 'その他の品名を80文字以内で入力してください。';
-                }
-                if (!invalidInput && amount === null && !other.amount.disabled) {
-                  invalidInput = other.amount;
-                  problem = 'その他の概算額を入力するか、不明を選んでください。';
-                }
+                markError(other.name,checkedForReview && (!name || Array.from(name).length > 80),
+                  'その他の品名を80文字以内で入力してください。');
+                const amount = readAmount(other.amount,'その他の概算額を入力するか、不明を選んでください。');
                 otherItems.push({name,amount,unknown:amount === null});
                 if (amount === null) unknownCount++;
                 else { knownCount++; knownSubtotal += Math.round(amount * 100); }
@@ -1183,11 +1205,8 @@
               missing += unknownCount;
               continue;
             }
-            const amount = readAmount(item.amount);
-            if (securitiesAmountTypes.has(type) && amount === null && !item.amount.disabled && !invalidInput) {
-              invalidInput = item.amount;
-              problem = '有価証券の金額を入力するか、「不明」を選んでください。';
-            }
+            const amount = readAmount(item.amount,securitiesAmountTypes.has(type)
+              ? '有価証券の金額を入力するか、「不明」を選んでください。' : '');
             const row = { type, amount, unknown: amount === null };
             if (item.surrender) {
               row.surrender = readAmount(item.surrender);
@@ -1199,7 +1218,8 @@
             else { count++; subtotal += Math.round(amount * 100); }
           }
         }
-        const manualTotal = readAmount(manual);
+        const manualTotal = readAmount(manual,assetMode === 'total'
+          ? 'おおまかな総額を入力するか、「不明」を選んでください。' : '');
         const totalUnknown = manual.disabled || (manualTotal === null &&
           (assetMode === 'total' || (!count && missing > 0)));
         const calculated = count ? subtotal / 100 : null;
@@ -1221,12 +1241,8 @@
       return {
         focus: () => (invalidInput || manual).focus(),
         read() {
-          const summary = calculateTotal();
-          if (summary.totalRequired && !invalidInput) {
-            error.textContent = 'おおまかな総額を入力するか、「不明」を選んでください。';
-            error.hidden = false;
-          }
-          return summary;
+          checkedForReview = true;
+          return calculateTotal();
         }
       };
     }
@@ -1336,17 +1352,9 @@
         wrapper.append(question.type === 'List' ? selectFrame(input) : input);
         controls.push(input);
       }
-      const report = message => {
-        showError(error.id, message);
-        for (const input of controls) {
-          input.setAttribute('aria-invalid', message ? 'true' : 'false');
-        }
-        if (propertySelection) propertySelection.setAttribute('aria-invalid', Boolean(message));
-        if (securitiesSelection) securitiesSelection.setAttribute('aria-invalid', Boolean(message));
-      };
-      for (const input of [...controls,propertySelection,securitiesSelection].filter(Boolean)) {
+      const allControls = [...controls,propertySelection,securitiesSelection].filter(Boolean);
+      for (const input of allControls) {
         input.setAttribute('aria-describedby', descriptions.join(' '));
-        input.addEventListener('input', () => report(''));
       }
       wrapper.append(error);
       const group = question.displayGroup ? element('contacts-' + question.displayGroup) : null;
@@ -1356,7 +1364,7 @@
       if (group && controls[0].type === 'email') wrapper.classList.add('contact-email');
       if (question.column === 'お客さんの名前') controls[0].addEventListener('input', syncFamilyRoot);
       if (question.column === '地域（県）') controls[0].addEventListener('change', syncFamilyRoot);
-      return {
+      const questionControl = {
         focus: () => {
           const needsSecurities = securitiesSelection?.checked && !securitiesInputs.some(input => !input.disabled && input.checked);
           const needsProperty = propertySelection?.checked && !propertyInputs.some(input => input.checked);
@@ -1368,25 +1376,33 @@
         read() {
           const value = question.type === 'Checkbox' ? controls.filter(input => input.checked && !input.disabled && (!isAssets || assetMode === 'breakdown')).map(input => input.value)
             : isGroup ? controls.find(input => input.checked)?.value || '' : controls[0].value.trim();
-          let message = '';
+          const errors = [];
+          const flag = (message,inputs) => errors.push({message,inputs});
           if (propertySelection?.checked && assetMode === 'breakdown' && !propertyInputs.some(input => input.checked)) {
-            message = '不動産の内訳を選択してください。';
+            flag('不動産の内訳を選択してください。',propertyInputs);
           }
-          if (!message && securitiesSelection?.checked && assetMode === 'breakdown' &&
+          if (securitiesSelection?.checked && assetMode === 'breakdown' &&
               !securitiesInputs.some(input => !input.disabled && input.checked)) {
-            message = '有価証券の内訳を選択してください。';
+            flag('有価証券の内訳を選択してください。',securitiesInputs.filter(input => input.type === 'checkbox'));
           }
-          if (!message && question.required && !value.length) {
+          if (!errors.length && question.required && !value.length) {
             if (isAssets) {
-              if (assetMode === 'breakdown') message = '財産の種類を1つ以上選択してください。';
-            } else message = '入力してください';
+              if (assetMode === 'breakdown') flag('財産の種類を1つ以上選択してください。',allControls);
+            } else flag('入力してください',controls);
           }
-          if (!message && question.phone && value && !validContactPhone(value)) message = '電話番号の形式を確認してください';
-          if (!message && question.email && controls[0].validity.typeMismatch) message = 'メールアドレスの形式を確認してください';
-          report(message);
-          return { value, valid: !message };
+          if (!errors.length && question.phone && value && !validContactPhone(value)) flag('電話番号の形式を確認してください',controls);
+          if (!errors.length && question.email && controls[0].validity.typeMismatch) flag('メールアドレスの形式を確認してください',controls);
+          for (const input of allControls) {
+            input.setAttribute('aria-invalid', !input.disabled && errors.some(({inputs}) => inputs.includes(input)));
+          }
+          showError(error.id,errors.map(({message}) => message).join(' '));
+          return { value, valid: !errors.length };
         },
       };
+      wrapper.addEventListener(isGroup || question.type === 'List' ? 'change' : 'input', () => {
+        if (!error.hidden) questionControl.read();
+      });
+      return questionControl;
     }
 
     function renderSplitName(question, index) {
@@ -1404,27 +1420,32 @@
         input.maxLength = 49;
         input.placeholder = text;
         input.setAttribute('aria-describedby', error.id);
-        input.addEventListener('input', () => {
-          error.hidden = true;
-          input.removeAttribute('aria-invalid');
-        });
         row.append(field(text,input,false));
         return input;
       });
       wrapper.append(row,error);
       element('contacts-' + question.displayGroup).append(wrapper);
-      return {
-        focus: () => (surname.value.trim() ? given : surname).focus(),
+      const questionControl = {
+        focus: () => [surname,given].find(input => input.getAttribute('aria-invalid') === 'true')?.focus(),
         read() {
-          const value = surname.value.trim() + '　' + given.value.trim();
-          const valid = Boolean(surname.value.trim() && given.value.trim()) &&
-            !surname.value.trim().includes('　') && !given.value.trim().includes('　') && value.length <= 50;
-          error.textContent = valid ? '' : '姓と名を合わせて50文字以内で入力してください。';
+          const parts = [surname.value.trim(),given.value.trim()];
+          const value = parts.join('　');
+          const tooLong = parts.every(Boolean) && value.length > 50;
+          const invalid = parts.map(part => !part || part.includes('　') || tooLong);
+          const valid = !invalid.some(Boolean);
+          const missing = ['姓','名'].filter((_,index) => !parts[index]);
+          error.textContent = valid ? '' : missing.length ? missing.join('と') + 'を入力してください。'
+            : tooLong ? '姓と名を合わせて50文字以内で入力してください。' : '姓と名を別々に入力してください。';
           error.hidden = valid;
-          for (const input of [surname,given]) input.setAttribute('aria-invalid', !valid);
+          surname.setAttribute('aria-invalid',invalid[0]);
+          given.setAttribute('aria-invalid',invalid[1]);
           return { value, valid };
         }
       };
+      row.addEventListener('input', () => {
+        if (!error.hidden) questionControl.read();
+      });
+      return questionControl;
     }
 
     function renderRelatedEmail(group) {
@@ -1446,8 +1467,7 @@
       error.hidden = true;
       input.setAttribute('aria-describedby',error.id);
       input.addEventListener('input',() => {
-        showError(error.id,'');
-        input.removeAttribute('aria-invalid');
+        if (!error.hidden) validateContactEmail(input,error);
       });
       wrapper.append(label,input,error);
       element('contacts-' + group).append(wrapper);
@@ -1458,17 +1478,12 @@
       return Object.fromEntries(Object.entries(relatedEmails).map(([key,{input}]) => [key,input.value.trim()]));
     }
 
-    function validateContactEmails() {
-      let firstInvalid;
-      for (const {input,error} of Object.values(relatedEmails)) {
-        const empty = !input.value.trim();
-        const invalid = empty || input.validity.typeMismatch;
-        showError(error.id,empty ? 'メールアドレスを入力してください。' : invalid ? 'メールアドレスの形式を確認してください。' : '');
-        input.setAttribute('aria-invalid',invalid);
-        if (invalid) firstInvalid ||= input;
-      }
-      if (firstInvalid) firstInvalid.focus();
-      return !firstInvalid;
+    function validateContactEmail(input,error) {
+      const empty = !input.value.trim();
+      const invalid = empty || input.validity.typeMismatch;
+      showError(error.id,empty ? 'メールアドレスを入力してください。' : invalid ? 'メールアドレスの形式を確認してください。' : '');
+      input.setAttribute('aria-invalid',invalid);
+      return !invalid;
     }
 
     let familyMode = 'file';
@@ -1503,29 +1518,25 @@
       if (age < 80) return '70代';
       return '80代以上';
     }
+    let subjectCheckedForReview = false;
     function validateSubject(subject) {
+      subjectCheckedForReview = true;
       const other = element('subject-other');
       const name = element('subject-name');
       const relation = element('subject-relation');
-      let message = '';
-      let control;
-      if (!subject.relation) {
-        control = relation;
-        message = '続柄を選んでください。';
-      } else if (subject.relation === 'その他' && (!subject.other || Array.from(subject.other).length > 20)) {
-        control = other;
-        message = '続柄を20文字以内で入力してください。';
-      } else if (subject.relation !== '本人' && (!subject.name || Array.from(subject.name).length > 50)) {
-        control = name;
-        message = '対象者氏名を50文字以内で入力してください。';
+      const errors = [
+        [relation,!subject.relation,'続柄を選んでください。'],
+        [other,subject.relation === 'その他' && (!subject.other || Array.from(subject.other).length > 20),
+          subject.other ? '続柄を20文字以内で入力してください。' : '続柄の詳細を入力してください。'],
+        [name,Boolean(subject.relation && subject.relation !== '本人') && (!subject.name || Array.from(subject.name).length > 50),
+          subject.name ? '対象者氏名を50文字以内で入力してください。' : '対象者氏名を入力してください。'],
+      ];
+      for (const [input,invalid] of errors) {
+        input.setAttribute('aria-invalid', invalid);
       }
-      for (const input of [relation,other,name]) {
-        if (input === control) input.setAttribute('aria-invalid','true');
-        else input.removeAttribute('aria-invalid');
-      }
-      showError('subject-error',message);
-      control?.focus();
-      return !message;
+      const messages = errors.filter(([,invalid]) => invalid).map(([, ,message]) => message);
+      showError('subject-error',messages.join(' '));
+      return !messages.length;
     }
     function changeSubject() {
       const {relation} = readSubject();
@@ -1535,8 +1546,6 @@
       other.required = relation === 'その他';
       element('subject-name-field').hidden = !name.required;
       element('subject-other-field').hidden = !other.required;
-      for (const field of [element('subject-relation'), name, other]) field.removeAttribute('aria-invalid');
-      showError('subject-error','');
       if (familySubject !== relation) {
         const age = element('subject-age');
         if (familySubject && familySubject !== '本人') {
@@ -1565,6 +1574,7 @@
         else element('households').replaceChildren();
       }
       syncFamilyRoot();
+      if (subjectCheckedForReview) validateSubject(readSubject());
     }
     function initializeSubject() {
       const clientQuestion = clientInput('name').closest('.question');
@@ -1581,6 +1591,12 @@
       namesAndAges.after(element('subject-section'));
       element('subject-relation').addEventListener('change',changeSubject);
       element('subject-name').addEventListener('input',syncFamilyRoot);
+      for (const id of ['subject-other','subject-name']) {
+        const input = element(id);
+        input.addEventListener('input',() => {
+          if (input.getAttribute('aria-invalid') === 'true') validateSubject(readSubject());
+        });
+      }
       changeSubject();
     }
     const clientColumns = { name:'お客さんの名前', pref:'地域（県）' };
@@ -1849,6 +1865,7 @@
       if (familyMode !== 'entry') return;
       const triage = classifyFamily053(people);
       chosenNames(triage.candidateIds);
+      if (familyCheckedForReview) readFamily();
       const status = element('family-triage');
       const needsName = person => triage.candidateIds.includes(person.id) &&
         (!person.name || person.name.split('　').length !== 2);
@@ -2181,6 +2198,9 @@
 
     function setFamilyMode(mode) {
       familyMode = mode;
+      familyCheckedForReview = false;
+      element('choose-family').removeAttribute('aria-invalid');
+      element('family-mode-entry').removeAttribute('aria-invalid');
       for (const key of ['file','entry']) {
         element('family-mode-' + key).checked = key === mode;
         element('family-' + key).hidden = key !== mode;
@@ -2195,6 +2215,7 @@
     }
 
     let familyInvalidName;
+    let familyCheckedForReview = false;
     function focusFamily() {
       if (familyInvalidName && familyMode === 'entry') {
         let ancestor = familyInvalidName.closest('details');
@@ -2208,9 +2229,11 @@
     }
 
     function readFamily() {
+      familyCheckedForReview = true;
       familyInvalidName = undefined;
       if (familyMode === 'file') {
         const valid = attachments.some(item => item.family && belongsToCurrentSubject(item));
+        element('choose-family').setAttribute('aria-invalid', !valid);
         showError('family-error',valid ? '' : '「資料選択」で家系図を添付するか、「世帯ごとに入力」を選んでください。');
         return {value:'',valid};
       }
@@ -2219,6 +2242,16 @@
       const missingNames = people.filter(person => candidateIds.includes(person.id) &&
         (!person.name || person.name.split('　').length !== 2) &&
         (config.familyHouseholdDetails !== true || person.nameStatus !== '不明'));
+      for (const person of people) {
+        for (const part of ['surname','given']) {
+          const input = element('family-' + person.id + '-' + part);
+          if (!input) continue;
+          const invalid = !input.disabled && missingNames.includes(person) &&
+            (!input.value.trim() || input.value.trim().includes('　'));
+          input.setAttribute('aria-invalid',invalid);
+          if (invalid) familyInvalidName ||= input;
+        }
+      }
       const cleanPeople = displayFamily().map(({spouseStatus,childrenStatus,...person}) => ({...person,
         ...(spouseStatus ? {spouseStatus} : {}), ...(childrenStatus ? {childrenStatus} : {})}));
       if (config.familyHouseholdDetails !== true) {
@@ -2234,14 +2267,13 @@
       const value = JSON.stringify({ v:1, people:cleanPeople });
       let message = '';
       if (missingNames.length) {
-        const id = missingNames[0].id;
-        familyInvalidName = element('family-' + id + '-surname');
         message = config.familyHouseholdDetails === true
           ? '候補として表示された方の姓と名を入力するか、「氏名不明」を選んでください。'
           : '候補として表示された方の姓と名を入力してください。';
       } else if (cleanPeople.some(person => Array.from(person.name).length > 50)) {
         message = '家族の氏名は50文字以内で入力してください。';
       } else if (value.length > 12000) message = '家族構成が長すぎます。入力を短くするか、家系図を添付してください。';
+      element('family-mode-entry').setAttribute('aria-invalid', Boolean(message && !familyInvalidName));
       showError('family-error',message);
       return {value,valid:!message};
     }
@@ -2312,6 +2344,10 @@
     }
 
     function renderMaterials() {
+      if (familyMode === 'file' && familyCheckedForReview) {
+        const attached = attachments.some(item => item.family && belongsToCurrentSubject(item));
+        element('choose-family').setAttribute('aria-invalid', !attached);
+      }
       const list = element('materials-list');
       list.replaceChildren();
       const familyList = element('family-list');
@@ -2430,7 +2466,7 @@
       } finally {
         progressText.textContent = '';
         fields.disabled = false;
-        reviewOpen.disabled = !element('sharing-consent').checked;
+        reviewOpen.disabled = false;
         preparing = false;
         refreshErrorContact();
       }
@@ -2501,13 +2537,13 @@
           page:config.page, website:element('website').value, answers, subject:readSubject(), ages:readAges(),
           familyIndexes:files.flatMap((item,index) => item.family ? [index + 1] : []),
           formVersion:config.requiredAssetTypesVersion === '056' ? '056' : '053',
-          sharingConsent:true, insuranceTypes:readInsurance(), assetsPartial:balance.partial,
+          sharingConsent:element('sharing-consent').checked, insuranceTypes:readInsurance(), assetsPartial:balance.partial,
           assetDetails:balance.details, contactEmails:readContactEmails(),
         },
       };
     }
 
-    function reviewGroup(container, title, rows) {
+    function reviewGroup(container, title, rows, showTitle = true) {
       const values = rows.filter(([,value]) => value !== '' && value != null);
       if (!values.length) return;
       const group = node('section','','review-group');
@@ -2517,7 +2553,9 @@
         row.append(node('dt',label),node('dd',value));
         list.append(row);
       }
-      group.append(node('h3',title),list);
+      if (showTitle) group.append(node('h3',title));
+      else group.setAttribute('aria-label',title);
+      group.append(list);
       container.append(group);
     }
 
@@ -2577,9 +2615,9 @@
       const contactRow = (name,phone,email) => [name,phone,email].filter(Boolean).join('\n');
       reviewGroup(container,'担当FP・関係者',[
         ['担当FP',contactRow(get('担当FP'),get('担当FPの電話'),get('担当FPのメール'))],
-        ['メイン',contactRow(get('メインの氏名'),get('メインの電話番号'),payload.contactEmails.main)],
+        ['メインサポート',contactRow(get('メインの氏名'),get('メインの電話番号'),payload.contactEmails.main)],
         ['紹介者',contactRow(get('紹介者の氏名'),get('紹介者の電話番号'),payload.contactEmails.introducer)],
-      ]);
+      ],false);
       reviewGroup(container,'ご相談情報',[
         ['クライアント氏名',get('お客さんの名前')],
         ['相続対策の対象者（被相続人）',payload.subject?.relation === '本人' ? get('お客さんの名前') : payload.subject?.name],
@@ -2662,7 +2700,7 @@
     }
 
     async function sendIntake() {
-      if (sending || preparing || submitted || !draft) return;
+      if (sending || preparing || submitted || !draft || !element('sharing-consent').checked) return;
       sending = true;
       submissionStarted = true;
       reviewOpen.disabled = true;
@@ -2747,8 +2785,8 @@
       initializeFamily();
       const sharing = element('sharing-consent');
       sharing.addEventListener('change', () => {
-        reviewOpen.disabled = !sharing.checked;
-        showError('sharing-error','');
+        if (sharing.checked) sharing.removeAttribute('aria-invalid');
+        if (sharing.checked) showError('sharing-error','');
       });
       const pickers = [['choose-materials', 'materials-picker', false], ['take-photo', 'camera-picker', false],
         ['choose-family', 'family-picker', true], ['take-family-photo', 'family-camera', true]];
@@ -2760,24 +2798,26 @@
         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       element('take-photo').hidden = element('take-family-photo').hidden = !mobile;
       form.addEventListener('submit',event => event.preventDefault());
-      reviewOpen.addEventListener('click', () => {
-        if (preparing || submissionStarted || !review.hidden) return;
-        if (!sharing.checked) {
-          showError('sharing-error','内容を確認し、同意にチェックを入れてください。');
-          sharing.focus();
-          return;
-        }
-        if (!validateSubject(readSubject())) return;
-        const answers = questions.map(question => question.read());
-        const invalid = answers.findIndex(answer => !answer.valid);
-        if (invalid >= 0) return questions[invalid].focus();
-        if (!validateContactEmails()) return;
-        openReview(answers.map(answer => answer.value));
-      });
+      reviewOpen.addEventListener('click', () => reviewIntake(questions,sharing));
       reviewBack.addEventListener('click',backFromReview);
       send.addEventListener('click',sendIntake);
       retry.addEventListener('click',sendIntake);
       form.hidden = false;
+    }
+
+    function reviewIntake(questions,sharing) {
+      if (preparing || submissionStarted || !review.hidden) return;
+      sharing.setAttribute('aria-invalid', !sharing.checked);
+      showError('sharing-error',sharing.checked ? '' : '内容を確認し、同意にチェックを入れてください。');
+      const subjectValid = validateSubject(readSubject());
+      const answers = questions.map(question => question.read());
+      const contactChecks = Object.values(relatedEmails).map(({input,error}) => validateContactEmail(input,error));
+      const invalid = answers.findIndex(answer => !answer.valid);
+      if (invalid >= 0 || !subjectValid || contactChecks.includes(false) || !sharing.checked) {
+        focusFirstError(questions[invalid]);
+        return;
+      }
+      openReview(answers.map(answer => answer.value));
     }
 
     async function loadConfig() {
