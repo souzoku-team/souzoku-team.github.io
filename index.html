@@ -284,6 +284,11 @@
     .root-family-children [id^="household-link-"] { justify-self:start; }
     .family-notes { margin:0; }
     .family-notes textarea { min-height:46px; }
+    #consultation-question textarea { min-height:170px; }
+    .consultation-guidance { margin-inline-start:4px; }
+    @media (max-width:500px) {
+      .consultation-guidance { display:block; margin-inline-start:0; }
+    }
     .relative-fields .name-status { grid-column:1/-1; display:flex; align-items:center; gap:8px; min-height:36px; }
     .relative-fields .name-status input { min-height:auto; width:17px; height:17px; }
     .relative-fields .life-age { grid-column:1/-1; }
@@ -611,6 +616,7 @@
           <p id="materials-error" class="error" role="alert" hidden></p>
           <ul id="materials-list" class="file-list" aria-label="添付した資料"></ul>
         </section>
+        <div id="consultation-question"></div>
         <div class="question consent">
           <label class="choice">
             <input type="checkbox" id="sharing-consent" required aria-describedby="sharing-error">
@@ -1310,6 +1316,7 @@
         label.append(required);
       }
       if (!question.required) label.append(node('span','（任意）','optional'));
+      if (isConsultation) label.append(node('span','（特記事項などがあれば併せて記入してください。）','optional consultation-guidance'));
       wrapper.append(label);
       const descriptions = [id + '-error'];
       if (question.help) {
@@ -1358,6 +1365,7 @@
         const tags = { Text: 'input', ParagraphText: 'textarea', List: 'select' };
         const input = document.createElement(tags[question.type]);
         if (question.type === 'Text') input.type = 'text';
+        if (isConsultation) input.rows = 6;
         input.id = id;
         if (question.placeholder) input.placeholder = question.placeholder;
         input.name = id;
@@ -1385,7 +1393,7 @@
       }
       wrapper.append(error);
       const group = question.displayGroup ? element('contacts-' + question.displayGroup) : null;
-      const parent = group || element('questions');
+      const parent = isConsultation ? element('consultation-question') : group || element('questions');
       parent.append(wrapper);
       if (group && controls[0].type === 'tel') wrapper.classList.add('contact-phone');
       if (group && controls[0].type === 'email') wrapper.classList.add('contact-email');
