@@ -18,6 +18,7 @@
     }
     *, *::before, *::after { box-sizing: border-box; }
     [hidden] { display: none !important; }
+    .visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
     body, h1, h2, p { margin: 0; }
     header { background: var(--navy); color: #fff; }
     h1, main { max-width: 720px; margin-inline: auto; padding-inline: 20px; }
@@ -27,7 +28,7 @@
     .intro { margin-bottom: 24px; }
     fieldset { padding: 0; border: 0; margin: 0; min-inline-size: 0; }
     .question, .materials { margin-bottom: 24px; }
-    legend, .question > label { display: block; font-weight: 650; padding: 0; margin-bottom: 5px; }
+    legend, .question > label { display: block; padding: 0; margin-bottom: 5px; }
     small, .help, .file-size { font-size: 16px; color: var(--muted); }
     .help { margin-bottom: 6px; }
     .required, .error { color: var(--error); }
@@ -140,12 +141,16 @@
     .contact-fields { margin: 0 0 1.6rem; padding: 1.2rem; border: 1px solid #c7d3e1; border-radius: 10px; background: #fff; }
     .contact-role { margin: 0; padding: 0 0 .65rem; min-width: 0; }
     .contact-role + .contact-role { margin-top: .45rem; border-top: 1px solid #dbe3ed; padding-top: .6rem; }
-    .contact-role h3 { margin: 0 0 .45rem; font-size: 1.05rem; }
+    .contact-role h3 { margin: 0 0 .45rem; }
     .contact-group { display: grid; grid-template-columns: minmax(0, 43fr) minmax(0, 57fr); gap: .55rem .9rem; }
     .contact-group .contact-phone { grid-column: 1; grid-row: 2; }
     .contact-group .contact-email { grid-column: 2; grid-row: 2; }
     .contact-group .question { min-width: 0; margin: 0; }
     .contact-group .question > label { white-space:nowrap; }
+    @media (min-width: 721px) {
+      .contact-group { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .contact-group .split-fields { column-gap:.9rem; }
+    }
     @media (max-width: 500px) {
       .contact-group { gap:.5rem; }
       .contact-fields { padding:.8rem; }
@@ -167,7 +172,6 @@
     @media (min-width: 721px) { header h1 { justify-content:center; } }
     .form-logo { flex:none; border-radius:8px; }
     .intro { font-size:14px; }
-    legend, .question > label { font-size:15px; }
     small, .help, .file-size, .optional { font-size:13px; color:var(--muted); }
     .optional { font-weight:400; }
     :is(input, textarea, select, button) { min-width:0; }
@@ -181,7 +185,7 @@
     @media (hover:hover) { .picker-buttons > button:not(:disabled):hover { background:#dce7f3; } }
     .split-fields, .mode-switch, .address-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
     .split-name { grid-column:1/-1; }
-    .person-field > .field-label { display:block; font-size:13px; color:var(--muted); }
+    .person-field > .field-label { display:block; }
     .person-field :is(input,select) { font-size:16px; }
     .mode-switch { gap:0; margin:10px 0 14px; background:#e9eff6; border-radius:8px; }
     .mode-switch button { padding-inline:4px; border-color:#c7d3e1; font-size:14px; background:transparent; }
@@ -202,8 +206,7 @@
     .name-age > .name-entry { grid-column:1; }
     .name-age > .age-entry { grid-column:2; }
     .name-age > :is(.name-entry,.age-entry) > :is(label,.field-label) {
-      display:block; min-height:22px; line-height:22px; margin:0 0 5px;
-      font-size:14px; font-weight:650; color:var(--navy);
+      display:block; min-height:22px; margin:0 0 5px;
     }
     .name-age .name-entry label .required { font-size:13px; margin-inline-start:5px; }
     .name-age :is(input[type=text],input[type=date],select,.age-select) { min-height:46px; }
@@ -219,8 +222,7 @@
       .name-age > .age-entry { grid-column:1; }
     }
     .client-name-age { margin-bottom:24px; }
-    .subject-label { display:block; margin-bottom:4px; font-size:14px; font-weight:650; }
-    .family-method legend { margin:0; font-size:14px; }
+    .subject-label { display:block; margin-bottom:4px; }
     .family-method { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:0 8px; align-items:center; }
     .family-method label { min-height:44px; min-width:0; gap:5px; white-space:nowrap; }
     .family-method legend { margin-bottom:3px; }
@@ -235,7 +237,7 @@
     .family-method .optional { margin-inline-start:-5px; font-size:14px; }
     .family-example-section { border:1px solid #c7d3e1; border-radius:8px; background:#f6f8fc; margin-bottom:8px; }
     .family-example-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0 8px; }
-    .family-example-heading h3 { margin:0; font-size:15px; }
+    .family-example-heading h3 { margin:0; }
     .family-example-heading button { background:white; min-height:44px; border-color:transparent; padding-inline:8px; font-size:14px; }
     .example-content { margin-inline:auto; max-width:540px; }
     .example-chart { display:block; width:100%; height:auto; color:var(--navy); }
@@ -282,7 +284,7 @@
     .relative-fields .relative-name { grid-column:1/-1; }
     .family-fields[data-family-pointer] :is(button,summary,input,select):focus { outline:none; }
     .subject-field { margin-top:8px; }
-    .subject-field label { display:block; font-size:14px; font-weight:650; margin-bottom:5px; }
+    .subject-field label { display:block; margin-bottom:5px; }
     .subject-field label .required { font-size:11px; line-height:1; margin-inline-start:4px; }
     .subject-family-help { margin-top:3px; }
     .family-method input { flex:none; width:17px; height:17px; margin:0; accent-color:#245f9c; }
@@ -300,7 +302,7 @@
     .amount-entry .unknown-amount { min-height:46px; padding-inline:12px; }
     .amount-entry input:disabled { color:#627083; background:#e9edf2; border-color:#aeb9c6; }
     .property-group { margin-top:8px; padding:10px; border:1px solid #c7d3e1; border-radius:8px; background:#f6f8fc; }
-    .property-group h3 { margin:0 0 4px; font-size:14px; }
+    .property-group h3 { margin:0 0 4px; }
     .property-types .choice + .choice { margin-top:0; }
     .property-types .choice-content { min-height:44px; padding:4px 1px; }
     .property-types .choice-content, .property-types .choice input:checked + .choice-content { border-color:transparent; background:transparent; }
@@ -310,7 +312,7 @@
     .property-evaluations .amount-label { margin:0 0 7px; }
     .property-amount-row { display:grid; grid-template-columns:minmax(0,8em) minmax(0,1fr); align-items:center; gap:8px; }
     .property-amount-row + .property-amount-row { margin-top:8px; }
-    .property-amount-row > label { font-size:14px; line-height:1.35; overflow-wrap:anywhere; }
+    .property-amount-row > label { overflow-wrap:anywhere; }
     .property-amount-row .amount-entry { grid-template-columns:minmax(0,1fr) auto; gap:6px; }
     .property-amount-row .amount-entry input, .property-amount-row .unknown-amount { height:46px; }
     .property-amount-row .amount-entry input { min-width:0; padding-inline:7px; }
@@ -322,7 +324,7 @@
     .asset-total-entry { margin-top:10px; border-radius:7px; }
     .asset-final { margin-top:6px; font-size:14px; font-weight:650; }
     .asset-final:empty { display:none; }
-    .amount-label { display:block; font-size:14px; font-weight:550; margin:4px 0; }
+    .amount-label { display:block; margin:4px 0; }
     .inline-check, .insurance-options label { display:inline-flex; align-items:center; gap:5px; min-height:44px; font-size:14px; }
     .inline-check input, .insurance-options input { width:18px; height:18px; accent-color:var(--navy); }
     .insurance-options { display:flex; gap:0 12px; flex-wrap:wrap; }
@@ -398,6 +400,11 @@
     }
     .age-dialog-actions button { min-width:0; padding-inline:5px; }
     .age-dialog-actions button[aria-pressed=true] { background:#e5edf7; }
+    #intake-form :is(h2, h3, legend, summary, .question > label, .person-field > .field-label,
+        .subject-label, .subject-field label, .amount-label, .property-amount-row > label) {
+      font-size:15px; font-weight:650; color:var(--navy); line-height:22px;
+    }
+    #intake-form .consent > label { font-weight:400; }
   </style>
 </head>
 <body>
@@ -1118,20 +1125,17 @@
       assetQuestion.hidden = mode === 'total';
       element('asset-subtotal').hidden = mode === 'total';
       const totalMode = mode === 'total';
-      const totalHeading = element('asset-manual-heading');
-      totalHeading.textContent = totalMode ? '財産のおおまかな総額' : '不明分を含む概算総額（任意）';
-      if (totalMode) {
-        const marker = node('span','※','required');
-        marker.setAttribute('aria-label','金額か不明の選択が必須');
-        totalHeading.append(marker);
-      }
+      element('asset-manual-heading').hidden = totalMode;
       element('asset-manual-total').setAttribute('aria-label',totalMode
         ? '財産のおおまかな総額（万円、金額か不明の選択が必須）' : '不明分を含む概算総額（任意）（万円）');
       calculateTotal();
     }
 
     function renderAssetSummary() {
-      const title = node('h2','財産のおおまかな総額');
+      const title = node('h2','財産の大まかな総額');
+      const required = node('span','※','required');
+      required.setAttribute('aria-label','必須');
+      title.append(required);
       const modes = node('div','','mode-switch');
       modes.setAttribute('role','group');
       modes.setAttribute('aria-label','財産の入力方法');
@@ -1150,7 +1154,10 @@
       const totalGroup = node('div','','asset-values asset-total-entry');
       const manual = makeAmount(totalGroup,'不明分を含む概算総額（任意）');
       manual.id = 'asset-manual-total';
-      totalGroup.firstElementChild.id = 'asset-manual-heading';
+      const manualHeading = totalGroup.firstElementChild;
+      manualHeading.id = 'asset-manual-heading';
+      manualHeading.textContent = '不明分を含む概算総額';
+      manualHeading.append(node('span','（任意）','optional'));
       const totalLabel = node('p','','asset-final');
       totalLabel.setAttribute('aria-live','polite');
       const error = node('p','','error');
@@ -1273,6 +1280,7 @@
       const wrapper = document.createElement(isGroup ? 'fieldset' : 'div');
       wrapper.className = 'question';
       const label = document.createElement(isGroup ? 'legend' : 'label');
+      if (isAssets) label.classList.add('visually-hidden');
       if (!isGroup) label.htmlFor = id;
       label.textContent = question.label || question.title;
       if (question.required) {
