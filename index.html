@@ -245,6 +245,26 @@
     .amount-entry { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:6px; }
     .amount-entry .unknown-amount { min-height:46px; padding-inline:12px; }
     .amount-entry input:disabled { color:#627083; background:#e9edf2; border-color:#aeb9c6; }
+    .property-group { margin-top:8px; padding:10px; border:1px solid #c7d3e1; border-radius:8px; background:#f6f8fc; }
+    .property-group h3 { margin:0 0 4px; font-size:14px; }
+    .property-types .choice + .choice { margin-top:0; }
+    .property-types .choice-content { min-height:44px; padding:4px 1px; }
+    .property-types .choice-content, .property-types .choice input:checked + .choice-content { border-color:transparent; background:transparent; }
+    .property-types .choice-mark { width:18px; height:18px; }
+    .property-types .choice input:checked + .choice-content .choice-mark::after { width:5px; height:9px; }
+    .property-evaluations { margin-top:8px; padding-top:9px; border-top:1px solid #c7d3e1; }
+    .property-evaluations .amount-label { margin:0 0 7px; }
+    .property-amount-row { display:grid; grid-template-columns:minmax(0,8em) minmax(0,1fr); align-items:center; gap:8px; }
+    .property-amount-row + .property-amount-row { margin-top:8px; }
+    .property-amount-row > label { font-size:14px; line-height:1.35; overflow-wrap:anywhere; }
+    .property-amount-row .amount-entry { grid-template-columns:minmax(0,1fr) auto; gap:6px; }
+    .property-amount-row .amount-entry input, .property-amount-row .unknown-amount { height:46px; }
+    .property-amount-row .amount-entry input { min-width:0; padding-inline:7px; }
+    .property-amount-row .unknown-amount { min-width:48px; padding-inline:8px; }
+    .property-subtotal { display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 8px; margin-top:10px; padding-top:9px; border-top:1px solid #c7d3e1; font-size:14px; font-weight:650; }
+    @media (max-width:380px) {
+      .property-amount-row { grid-template-columns:minmax(0,6.25em) minmax(0,1fr); gap:6px; }
+    }
     .asset-total-entry { margin-top:10px; border-radius:7px; }
     .asset-final { margin-top:6px; font-size:14px; font-weight:650; }
     .asset-final:empty { display:none; }
@@ -621,7 +641,7 @@
     let calculateTotal = () => ({ value: '', valid: true, partial: false });
     let readInsurance = () => [];
 
-    function makeAmount(parent, text, accessibleName = text) {
+    function makeAmount(parent, text, accessibleName = text, compact = false, onUpdate = () => calculateTotal()) {
       const amount = document.createElement('input');
       amount.type = 'text';
       amount.inputMode = 'decimal';
@@ -637,14 +657,17 @@
       const unknown = action('不明',() => {
         amount.disabled = !amount.disabled;
         unknown.setAttribute('aria-pressed',amount.disabled);
-        calculateTotal();
+        onUpdate();
       },'secondary unknown-amount');
       unknown.setAttribute('aria-pressed','false');
       unknown.setAttribute('aria-label',accessibleName + 'が不明');
       const line = node('div', '', 'amount-entry');
-      line.append(field(accessibleName + '（万円）', amount, false), node('span','万円'), unknown);
-      parent.append(label,line);
-      amount.addEventListener('input', () => calculateTotal());
+      line.append(field(accessibleName + '（万円）', amount, false));
+      if (!compact) line.append(node('span','万円'));
+      line.append(unknown);
+      if (!compact) parent.append(label);
+      parent.append(line);
+      amount.addEventListener('input', onUpdate);
       return amount;
     }
 
@@ -708,13 +731,86 @@
       return null;
     }
 
+    function choiceControl(value, type, name, required = false) {
+      const row = node('label','','choice');
+      const input = node('input');
+      input.type = type;
+      input.name = name;
+      input.value = value;
+      input.required = required;
+      const content = node('span','','choice-content');
+      const mark = node('span','','choice-mark');
+      mark.setAttribute('aria-hidden','true');
+      content.append(mark, document.createTextNode(value));
+      row.append(input,content);
+      return {row,input};
+    }
+
+    function renderPropertyGroup(selection, selectionLabel, id) {
+      const panel = node('div','','property-group');
+      panel.id = id + '-property';
+      panel.hidden = true;
+      selection.setAttribute('aria-controls', panel.id);
+      selection.setAttribute('aria-expanded', 'false');
+      const types = node('div','','property-types');
+      const evaluations = node('div','','property-evaluations');
+      evaluations.append(node('p','相続税評価額（万円）','amount-label'));
+      const subtotal = node('div','','property-subtotal');
+      const subtotalValue = node('output');
+      subtotalValue.setAttribute('aria-live','polite');
+      subtotal.append(node('span','不動産小計'),subtotalValue);
+      const entries = propertyAssets.map((kind,index) => {
+        const {row,input} = choiceControl(kind,'checkbox',id);
+        input.disabled = true;
+        types.append(row);
+        const entry = node('div','','property-amount-row');
+        const amountLabel = node('label',kind);
+        const amountId = id + '-property-amount-' + index;
+        amountLabel.htmlFor = amountId;
+        entry.append(amountLabel);
+        const amount = makeAmount(entry,'相続税評価額',kind + 'の相続税評価額',true,refresh);
+        amount.id = amountId;
+        evaluations.append(entry);
+        assetAmounts.set(kind,{selection:input,amount,surrender:null});
+        input.addEventListener('change',refresh);
+        return {input,entry,amount};
+      });
+      function refresh() {
+        for (const {input,entry} of entries) {
+          input.disabled = !selection.checked;
+          entry.hidden = input.disabled || !input.checked;
+        }
+        const active = entries.filter(({entry}) => !entry.hidden);
+        evaluations.hidden = active.length === 0;
+        subtotal.hidden = active.length === 0;
+        const values = active.map(({amount}) => amountValue(amount));
+        const known = values.filter(Number.isFinite);
+        const hasUnknown = active.some(({amount}) => amount.disabled);
+        const needsAmount = active.some(({amount}) => !amount.disabled && !Number.isFinite(amountValue(amount)));
+        subtotalValue.textContent = known.length
+          ? (known.reduce((sum,value) => sum + value,0) / 100).toLocaleString('ja-JP') + '万円' +
+            (hasUnknown ? '（不明分を除く）' : '') + (needsAmount ? '（未入力・未確定あり）' : '')
+          : needsAmount ? '評価額を入力してください' : hasUnknown ? '不明' : '';
+        calculateTotal();
+      }
+      selection.addEventListener('change',() => {
+        panel.hidden = !selection.checked;
+        selection.setAttribute('aria-expanded', String(selection.checked));
+        refresh();
+      });
+      panel.append(node('h3','不動産の内訳'),types,evaluations,subtotal);
+      const group = node('div');
+      group.append(selectionLabel,panel);
+      refresh();
+      return {group,inputs:entries.map(({input}) => input)};
+    }
+
     function renderAssetRow(choice, selection, selectionLabel) {
       const row = node('div', '', 'asset-row');
       const values = node('div', '', 'asset-values');
       values.hidden = !selection.checked;
-      const taxValue = propertyAssets.includes(choice);
-      const amountLabel = choice === '生命保険' ? '死亡保険金' : choice === '借入' ? '借入（合計に含めない）' : taxValue ? '相続税評価額' : choice;
-      const amount = choice === 'その他' ? renderOtherAssets(values) : makeAmount(values,amountLabel,taxValue ? choice + 'の相続税評価額' : amountLabel);
+      const amountLabel = choice === '生命保険' ? '死亡保険金' : choice === '借入' ? '借入（合計に含めない）' : choice;
+      const amount = choice === 'その他' ? renderOtherAssets(values) : makeAmount(values,amountLabel);
       const surrender = choice === '生命保険' ? makeAmount(values, '解約返戻金（任意）') : null;
       if (surrender) values.append(node('p','相続財産の総額には含めません。','help'));
       assetAmounts.set(choice, { selection, amount, surrender });
@@ -805,7 +901,7 @@
         }
         if (assetMode === 'breakdown') {
           for (const [type,item] of assetAmounts) {
-            if (!item.selection.checked) continue;
+            if (!item.selection.checked || item.selection.disabled) continue;
             if (type === 'その他') {
               let knownCount = 0;
               let knownSubtotal = 0;
@@ -835,7 +931,7 @@
             const row = { type, amount, unknown: amount === null };
             if (item.surrender) {
               row.surrender = readAmount(item.surrender);
-              row.surrenderUnknown = row.surrender === null;
+              row.surrenderUnknown = config.explicitAssetUnknowns === true ? item.surrender.disabled : row.surrender === null;
             }
             items.push(row);
             if (type === '借入') continue;
@@ -856,8 +952,10 @@
         const totalRequired = assetMode === 'total' && manualTotal === null && !manual.disabled;
         error.textContent = invalidInput ? problem || '金額は万円単位の数字で入力してください。' : '';
         error.hidden = !invalidInput;
+        const details = { mode:assetMode, items, manualTotal, totalUnknown, otherItems };
+        if (config.explicitAssetUnknowns === true) details.manualTotalUnknown = manual.disabled;
         return { value, partial, valid:!invalidInput && !totalRequired, totalRequired,
-          details:{ mode:assetMode,items,manualTotal,totalUnknown,otherItems } };
+          details };
       };
       setAssetMode('breakdown');
       return {
@@ -877,10 +975,8 @@
       if (skipped.has(question.column)) return emptyQuestion;
       if (question.column === 'ご家族のこと') return { focus: focusFamily, read: readFamily };
       if (question.column === '財産の種類') {
-        const choices = question.choices.filter(choice => !supersededProperties.includes(choice));
-        const index = question.choices.findIndex(choice => supersededProperties.includes(choice));
-        choices.splice(index < 0 ? choices.length : index,0,...propertyAssets);
-        question = {...question,choices};
+        const choices = question.choices.filter(choice => !supersededProperties.includes(choice) && choice !== '不動産');
+        question = {...question,choices:['不動産',...choices]};
       }
       if (question.column === '財産のおおまかな合計') return renderAssetSummary();
       if (question.column === 'お客さんの年代') question = { ...question, hidden:false };
@@ -927,24 +1023,22 @@
         wrapper.classList.add('assets');
         assetQuestion = wrapper;
       }
+      let propertySelection;
+      let propertyInputs = [];
       if (isGroup) {
         for (const choice of question.choices) {
-          const row = document.createElement('label');
-          row.className = 'choice';
-          const input = document.createElement('input');
-          input.type = question.type === 'Checkbox' ? 'checkbox' : 'radio';
-          input.name = id;
-          input.value = choice;
-          input.required = Boolean(question.required && input.type === 'radio');
-          const content = document.createElement('span');
-          content.className = 'choice-content';
-          const mark = document.createElement('span');
-          mark.className = 'choice-mark';
-          mark.setAttribute('aria-hidden', 'true');
-          content.append(mark, document.createTextNode(choice === '貸していない不動産' ? choice + '（空き家・別荘・更地など）' : choice));
-          row.append(input, content);
-          wrapper.append(isAssets ? renderAssetRow(choice,input,row) : row);
-          controls.push(input);
+          const inputType = question.type === 'Checkbox' ? 'checkbox' : 'radio';
+          const {row,input} = choiceControl(choice,inputType,id,Boolean(question.required && inputType === 'radio'));
+          if (isAssets && choice === '不動産') {
+            propertySelection = input;
+            const {group,inputs} = renderPropertyGroup(input,row,id);
+            propertyInputs = inputs;
+            wrapper.append(group);
+            controls.push(...inputs);
+          } else {
+            wrapper.append(isAssets ? renderAssetRow(choice,input,row) : row);
+            controls.push(input);
+          }
         }
       } else {
         const tags = { Text: 'input', ParagraphText: 'textarea', List: 'select' };
@@ -976,8 +1070,9 @@
         for (const input of controls) {
           input.setAttribute('aria-invalid', message ? 'true' : 'false');
         }
+        if (propertySelection) propertySelection.setAttribute('aria-invalid', Boolean(message));
       };
-      for (const input of controls) {
+      for (const input of propertySelection ? [...controls,propertySelection] : controls) {
         input.setAttribute('aria-describedby', descriptions.join(' '));
         input.addEventListener('input', () => report(''));
       }
@@ -990,12 +1085,20 @@
       if (question.column === 'お客さんの名前') controls[0].addEventListener('input', syncFamilyRoot);
       if (question.column === '地域（県）') controls[0].addEventListener('change', syncFamilyRoot);
       return {
-        focus: () => controls[0].focus(),
+        focus: () => {
+          const firstControl = propertySelection
+            ? propertySelection.checked ? propertyInputs[0] : propertySelection
+            : controls[0];
+          firstControl.focus();
+        },
         read() {
-          const value = question.type === 'Checkbox' ? controls.filter(input => input.checked && (!isAssets || assetMode === 'breakdown')).map(input => input.value)
+          const value = question.type === 'Checkbox' ? controls.filter(input => input.checked && !input.disabled && (!isAssets || assetMode === 'breakdown')).map(input => input.value)
             : isGroup ? controls.find(input => input.checked)?.value || '' : controls[0].value.trim();
           let message = '';
-          if (question.required && !value.length) message = '入力してください';
+          if (propertySelection?.checked && assetMode === 'breakdown' && !propertyInputs.some(input => input.checked)) {
+            message = '不動産の内訳を選択してください。';
+          }
+          if (!message && question.required && !value.length) message = '入力してください';
           if (!message && question.phone && value && !validContactPhone(value)) message = '電話番号の形式を確認してください';
           if (!message && question.email && controls[0].validity.typeMismatch) message = 'メールアドレスの形式を確認してください';
           report(message);
@@ -2042,8 +2145,10 @@
           for (const other of otherItems) rows.push(['その他・' + other.name,reviewMoney(other.amount)]);
         } else rows.push([label,reviewMoney(item.amount)]);
         if (item.type === '生命保険') {
-          rows.push(['生命保険の種類',payload.insuranceTypes.join('、')],
-            ['解約返戻金（合計の対象外）',reviewMoney(item.surrender)]);
+          rows.push(['生命保険の種類',payload.insuranceTypes.join('、')]);
+          if (item.surrenderUnknown || item.surrender !== null) {
+            rows.push(['解約返戻金（合計の対象外）',reviewMoney(item.surrender)]);
+          }
         }
       }
       return rows;
