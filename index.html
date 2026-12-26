@@ -1313,7 +1313,7 @@
       if (question.column === '担当FPの電話') question = { ...question, required:true, phone:true };
       if (question.column === 'お客さんの名前') question = { ...question, label:'クライアント氏名', placeholder:'山田 太郎' };
       if (question.column === '相談したいこと') question = { ...question, label:'ご相談内容',
-        placeholder:'（例）自宅と預金をどう分ける？', help:'' };
+        placeholder:'（例）父の財産はほぼ自宅で、預金は少なめです。母が住み続けながら、長男と長女にも公平に分ける方法を相談したいです。', help:'' };
       if (question.email && question.displayGroup) question = { ...question, label:'メールアドレス' };
       if (splitNames.has(question.column)) return renderSplitName(question, index);
       const isAssets = question.column === '財産の種類';
