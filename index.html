@@ -188,13 +188,18 @@
     .person-field > .field-label { display:block; }
     .person-field :is(input,select) { font-size:16px; }
     .mode-switch { gap:0; margin:10px 0 14px; background:#e9eff6; border-radius:8px; }
-    .mode-switch button { padding-inline:4px; border-color:#c7d3e1; font-size:14px; background:transparent; }
-    .mode-switch button[aria-pressed=true] { background:var(--navy); border-color:var(--navy); color:white; }
-    .family-method { display:flex; flex-wrap:wrap; gap:0 12px; margin:3px 0 10px; }
-    .family-method label {
-      display:flex; flex:1 0 max-content; align-items:center; gap:7px;
-      min-height:44px; font-size:14px; cursor:pointer;
+    .mode-switch :is(button,.mode-option-text) {
+      min-height:44px; padding:7px 4px; border:1px solid #c7d3e1; border-radius:6px;
+      font-size:14px; background:transparent;
     }
+    .mode-switch :is(button[aria-pressed=true],input:checked + .mode-option-text) {
+      background:var(--navy); border-color:var(--navy); color:white;
+    }
+    .mode-option { position:relative; min-width:0; cursor:pointer; }
+    .mode-option-text { display:grid; place-items:center; height:100%; text-align:center; overflow-wrap:anywhere; }
+    .mode-option-text .optional { margin:0; color:inherit; font-size:12px; }
+    .mode-option input:focus-visible + .mode-option-text { outline:2px solid #2462a5; outline-offset:1px; }
+    .mode-option input[aria-invalid=true] + .mode-option-text { border-color:var(--error); outline:none; }
     .subject-section { margin-bottom:24px; min-width:0; }
     .subject-section .help { margin-block:3px 0; font-size:14px; font-weight:650; }
     .name-age {
@@ -223,19 +228,13 @@
     }
     .client-name-age { margin-bottom:24px; }
     .subject-label { display:block; margin-bottom:4px; }
-    .family-method { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:0 8px; align-items:center; }
-    .family-method label { min-height:44px; min-width:0; gap:5px; white-space:nowrap; }
-    .family-method legend { margin-bottom:3px; }
-    .family-method .method-copy { display:block; }
-    .family-method .method-copy .optional { margin:0; font-size:12px; }
-    @media (max-width:390px) { .family-method .method-copy .optional { display:block; } }
     .other-assets-item { border:1px solid #c7d3e1; border-radius:6px; background:white; padding:8px; margin-bottom:6px; }
     .other-assets-item .person-actions { margin-top:6px; }
     .required-key { font-size:13px; color:var(--muted); margin-bottom:6px; }
     .required-key .required { margin-inline-start:0; }
     .family-triage { font-size:13px; color:var(--muted); margin:0 0 4px; }
-    .family-method .optional { margin-inline-start:-5px; font-size:14px; }
-    .family-example-section { border:1px solid #c7d3e1; border-radius:8px; background:#f6f8fc; margin-bottom:8px; }
+    #family-title .required { margin-inline-start:0; }
+    .family-example-section { min-width:0; border:1px solid #c7d3e1; border-radius:8px; background:#f6f8fc; }
     .family-example-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0 8px; }
     .family-example-heading h3 { margin:0; }
     .family-example-heading button { background:white; min-height:44px; border-color:transparent; padding-inline:8px; font-size:14px; }
@@ -286,10 +285,7 @@
     .subject-field { margin-top:8px; }
     .subject-field label { display:block; margin-bottom:5px; }
     .subject-field label .required { font-size:11px; line-height:1; margin-inline-start:4px; }
-    .subject-family-help { margin-top:3px; }
-    .family-method input { flex:none; width:17px; height:17px; margin:0; accent-color:#245f9c; }
-    .family-method label:has(input:focus-visible) { outline:2px solid #2462a5; outline-offset:1px; }
-    .family-method label:has(input[aria-invalid=true]) { outline:1px solid var(--error); outline-offset:0; }
+    #family-file-help { margin-bottom:0; }
     .consent .choice-content { align-items:flex-start; font-size:13px; line-height:1.6; padding:12px; }
     .consent .choice-mark { margin-top:2px; }
     .assets { display:grid; gap:8px; }
@@ -454,12 +450,18 @@
           <label>ウェブサイト <input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></label>
         </div>
         <section id="family-section" class="family-fields" aria-labelledby="family-title">
-          <h2 id="family-title">家族構成</h2>
-          <p class="help subject-family-help" id="family-file-help">対象者を起点にし、相続人候補の氏名が読み取れる家系図をご用意ください。</p>
-          <fieldset class="family-method"><legend>どちらか一つ<span class="required" aria-label="必須">※</span></legend>
-            <label><input id="family-mode-file" name="family-method" type="radio" value="file" aria-controls="family-file" checked><span class="method-copy">家系図を添付 <span class="optional">（おすすめ）</span></span></label>
-            <label><input id="family-mode-entry" name="family-method" type="radio" value="entry" aria-controls="family-entry">世帯ごとに入力</label>
-          </fieldset>
+          <h2 id="family-title">家族構成<span class="required" aria-label="必須">※</span><span class="optional">（どちらか一つ）</span></h2>
+          <div class="mode-switch" role="radiogroup" aria-labelledby="family-title">
+            <label class="mode-option">
+              <input id="family-mode-file" class="visually-hidden" name="family-method" type="radio" value="file" aria-controls="family-file" checked>
+              <span class="mode-option-text"><span>家系図を添付<span class="optional">（おすすめ）</span></span></span>
+            </label>
+            <label class="mode-option">
+              <input id="family-mode-entry" class="visually-hidden" name="family-method" type="radio" value="entry" aria-controls="family-entry">
+              <span class="mode-option-text">世帯ごとに入力</span>
+            </label>
+          </div>
+          <div id="family-file" class="family-panel">
           <section class="family-example-section" aria-labelledby="family-example-title">
             <div class="family-example-heading"><h3 id="family-example-title">家系図の記入例</h3>
               <button type="button" id="family-example-open">拡大</button></div>
@@ -556,11 +558,11 @@
               </div>
             </div>
           </section>
-          <div id="family-file" class="family-panel">
             <input id="family-picker" type="file" multiple accept="image/*,.pdf" hidden>
             <input id="family-camera" type="file" accept="image/*" capture="environment" hidden>
+            <p class="help" id="family-file-help">対象者を起点にし、相続人候補の氏名が読み取れる家系図をご用意ください。</p>
             <div class="picker-buttons">
-              <button id="choose-family" type="button">資料選択</button>
+              <button id="choose-family" type="button" aria-describedby="family-file-help">資料選択</button>
               <button id="take-family-photo" type="button" hidden>撮影</button>
             </div>
             <ul id="family-list" class="file-list" aria-label="添付した家系図"></ul>
@@ -1272,7 +1274,7 @@
       if (question.column === 'お客さんの名前') question = { ...question, label:'クライアント氏名', placeholder:'山田 太郎' };
       if (question.column === '相談したいこと') question = { ...question, label:'ご相談内容',
         placeholder:'（例）自宅と預金をどう分ける？', help:'' };
-      if (question.email && question.displayGroup) question = { ...question, label:'メール' };
+      if (question.email && question.displayGroup) question = { ...question, label:'メールアドレス' };
       if (splitNames.has(question.column)) return renderSplitName(question, index);
       const isAssets = question.column === '財産の種類';
       const id = 'question-' + index;
@@ -1396,7 +1398,7 @@
           if (!errors.length && question.required && !value.length) {
             if (isAssets) {
               if (assetMode === 'breakdown') flag('財産の種類を1つ以上選択してください。',allControls);
-            } else flag('入力してください',controls);
+            } else flag(question.email ? 'メールアドレスを入力してください。' : '入力してください',controls);
           }
           if (!errors.length && question.phone && value && !validContactPhone(value)) flag('電話番号の形式を確認してください',controls);
           if (!errors.length && question.email && controls[0].validity.typeMismatch) flag('メールアドレスの形式を確認してください',controls);
@@ -1458,7 +1460,7 @@
 
     function renderRelatedEmail(group) {
       const wrapper = node('div','','question contact-email');
-      const label = node('label','メール');
+      const label = node('label','メールアドレス');
       const marker = node('span','※','required');
       marker.setAttribute('aria-label','必須');
       label.append(marker);
@@ -2217,8 +2219,6 @@
         syncFamilyRoot();
         if (!element('households').children.length) renderHouseholds();
       }
-      element('family-example').closest('.family-example-section').hidden = mode !== 'file';
-      element('family-file-help').hidden = mode !== 'file';
       showError('family-error','');
     }
 
