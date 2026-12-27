@@ -146,6 +146,8 @@
     .contact-group .contact-email { grid-column: 2; grid-row: 2; }
     .contact-group .question { min-width: 0; margin: 0; }
     .contact-group .question > label { white-space:nowrap; }
+    .fp-office.question { margin: .65rem 0 0; }
+    .fp-office-other { margin-top: .55rem; }
     @media (min-width: 721px) {
       .contact-group { grid-template-columns:repeat(2,minmax(0,1fr)); }
       .contact-group .split-fields { column-gap:.9rem; }
@@ -449,6 +451,25 @@
           <div class="contact-role" role="group" aria-labelledby="contact-fp-title">
             <h3 id="contact-fp-title">担当FP<span class="required" aria-label="氏名必須">※</span></h3>
             <div id="contacts-fp" class="contact-group"></div>
+            <div class="question fp-office">
+              <label for="fp-office">所属事務所<span class="optional">（任意）</span></label>
+              <span class="select-field">
+                <select id="fp-office" aria-describedby="fp-office-error">
+                  <option value="">選択</option>
+                  <option>札幌</option><option>東京</option><option>上野</option><option>神奈川</option>
+                  <option>湘南</option><option>富山</option><option>静岡西</option><option>豊橋</option>
+                  <option>名古屋</option><option>岐阜</option><option>長浜</option><option>滋賀</option>
+                  <option>京都</option><option>クルーズ</option><option>新宮</option><option>神戸</option>
+                  <option>岡山</option><option>福岡</option><option>天神</option><option>熊本</option>
+                  <option>その他</option>
+                </select>
+              </span>
+              <div id="fp-office-other-field" class="fp-office-other" hidden>
+                <label for="fp-office-other">事務所名<span class="required" aria-label="必須">※</span></label>
+                <input type="text" id="fp-office-other" maxlength="100" aria-describedby="fp-office-error" disabled>
+              </div>
+              <p id="fp-office-error" class="error" role="alert" hidden></p>
+            </div>
           </div>
           <div class="contact-role" role="group" aria-labelledby="contact-main-title">
             <h3 id="contact-main-title">メインサポート<span class="required" aria-label="氏名必須">※</span></h3>
@@ -2714,13 +2735,49 @@
       }
     }
 
-    function createIntakeDraft(answers) {
+    function appendFPOffice(consultation, office) {
+      return office ? consultation + '\n\n【担当FPの所属事務所】' + office : consultation;
+    }
+
+    function validateFPOffice(consultation = '', limit = 5000) {
+      const select = element('fp-office');
+      const other = element('fp-office-other');
+      const custom = select.value === 'その他';
+      const office = custom ? other.value.trim() : select.value;
+      let message = '';
+      if (custom && !office) message = '事務所名を入力してください。';
+      else if (custom && /[\r\n\u2028\u2029]/.test(other.value)) message = '事務所名は1行で入力してください。';
+      else if (office && appendFPOffice(consultation,office).length > limit) {
+        message = 'ご相談内容と所属事務所を合わせて' + limit + '文字以内で入力してください。';
+      }
+      select.setAttribute('aria-invalid', Boolean(message && !custom));
+      other.setAttribute('aria-invalid', Boolean(message && custom));
+      showError('fp-office-error',message);
+      return { value:office, valid:!message };
+    }
+
+    function syncFPOffice() {
+      const other = element('fp-office-other');
+      const custom = element('fp-office').value === 'その他';
+      element('fp-office-other-field').hidden = !custom;
+      other.disabled = !custom;
+      other.required = custom;
+      element('fp-office').removeAttribute('aria-invalid');
+      other.removeAttribute('aria-invalid');
+      showError('fp-office-error','');
+    }
+
+    function createIntakeDraft(answers, office) {
       const files = attachments.filter(item => belongsToCurrentSubject(item) && (!item.family || familyMode === 'file'));
       const balance = calculateTotal();
+      const consultationIndex = config.questions.findIndex(question => question.column === '相談したいこと');
+      const consultation = answers[consultationIndex];
+      const payloadAnswers = answers.slice();
+      payloadAnswers[consultationIndex] = appendFPOffice(consultation,office);
       return {
-        files,
+        files, office, consultation,
         payload: {
-          page:config.page, website:element('website').value, answers, subject:readSubject(), ages:readAges(),
+          page:config.page, website:element('website').value, answers:payloadAnswers, subject:readSubject(), ages:readAges(),
           familyIndexes:files.flatMap((item,index) => item.family ? [index + 1] : []),
           formVersion:config.requiredAssetTypesVersion === '056' ? '056' : '053',
           sharingConsent:element('sharing-consent').checked, insuranceTypes:readInsurance(), assetsPartial:balance.partial,
@@ -2801,6 +2858,7 @@
       const contactRow = (name,phone,email) => [name,phone,email].filter(Boolean).join('\n');
       reviewGroup(container,'担当FP・関係者',[
         ['担当FP',contactRow(get('担当FP'),get('担当FPの電話'),get('担当FPのメール'))],
+        ['所属事務所',current.office],
         ['メインサポート',contactRow(get('メインの氏名'),get('メインの電話番号'),payload.contactEmails.main)],
         ['紹介者',contactRow(get('紹介者の氏名'),get('紹介者の電話番号'),payload.contactEmails.introducer)],
       ],false);
@@ -2811,7 +2869,7 @@
         ['クライアントの年齢',ageText(payload.ages?.client)],
         ['対象者の年齢',payload.subject?.relation === '本人' ? '' : ageText(payload.ages?.subject)],
         ['地域',get('地域（県）')],
-        ['ご相談内容',get('相談したいこと')],
+        ['ご相談内容',current.consultation],
       ]);
       reviewGroup(container,'財産',reviewAssets(payload));
       const familyAnswer = get('ご家族のこと');
@@ -2823,8 +2881,8 @@
       reviewGroup(container,'同意',[['お客様情報の共有','同意済み']]);
     }
 
-    function openReview(answers) {
-      draft = createIntakeDraft(answers);
+    function openReview(answers, office) {
+      draft = createIntakeDraft(answers,office);
       renderReview(draft);
       form.hidden = true;
       review.hidden = false;
@@ -2866,6 +2924,7 @@
       diagram.replaceChildren();
       renderMaterials();
       form.reset();
+      syncFPOffice();
       familyDrafts.clear();
       subjectNames.clear();
       subjectAges.clear();
@@ -2969,6 +3028,14 @@
       });
       initializeSubject();
       initializeFamily();
+      element('fp-office').addEventListener('change',syncFPOffice);
+      element('fp-office-other').addEventListener('input',() => validateFPOffice());
+      element('fp-office-other').addEventListener('paste',event => {
+        if (!/[\r\n\u2028\u2029]/.test(event.clipboardData?.getData('text') || '')) return;
+        event.preventDefault();
+        element('fp-office-other').setAttribute('aria-invalid','true');
+        showError('fp-office-error','事務所名は1行で入力してください。');
+      });
       const sharing = element('sharing-consent');
       sharing.addEventListener('change', () => {
         if (sharing.checked) sharing.removeAttribute('aria-invalid');
@@ -2997,13 +3064,15 @@
       showError('sharing-error',sharing.checked ? '' : '内容を確認し、同意にチェックを入れてください。');
       const subjectValid = validateSubject(readSubject());
       const answers = questions.map(question => question.read());
+      const consultationIndex = config.questions.findIndex(question => question.column === '相談したいこと');
+      const office = validateFPOffice(answers[consultationIndex]?.value,config.questions[consultationIndex]?.limit || 5000);
       const contactChecks = Object.values(relatedEmails).map(({input,error}) => validateContactEmail(input,error));
       const invalid = answers.findIndex(answer => !answer.valid);
-      if (invalid >= 0 || !subjectValid || contactChecks.includes(false) || !sharing.checked) {
+      if (invalid >= 0 || !subjectValid || !office.valid || contactChecks.includes(false) || !sharing.checked) {
         focusFirstError(questions[invalid]);
         return;
       }
-      openReview(answers.map(answer => answer.value));
+      openReview(answers.map(answer => answer.value),office.value);
     }
 
     async function loadConfig() {
