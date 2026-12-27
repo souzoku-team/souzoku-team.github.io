@@ -148,22 +148,20 @@
     .contact-group .question > label { white-space:nowrap; }
     .fp-office.question { margin: .65rem 0 0; }
     .fp-office-other { margin-top: .55rem; }
-    .fp-assist { margin: 0 0 14px; padding-bottom: 12px; border-bottom: 1px solid #e1e7ef; }
-    .fp-assist-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
-    .fp-assist button { min-height: 48px; max-width: 100%; }
-    .fp-assist-note { margin: 0; }
-    .fp-assist-memory { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin-top: 8px; }
-    .fp-assist-memory label { display: flex; align-items: center; min-height: 48px; gap: 8px; cursor: pointer; }
-    .fp-assist-memory input { flex: none; width: 20px; height: 20px; margin: 0; }
-    .fp-assist :is(#fp-google, .fp-restore) { width: 220px; min-width: 0; }
-    .fp-assist #fp-forget { min-height: 44px; padding-inline: 4px; border: 0; background: none; text-decoration: underline; }
-    .fp-restore { position: relative; padding-inline: 36px; text-align: center; }
-    .fp-restore-icon { position: absolute; inset-inline-start: 12px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; }
-    .fp-assist-status { margin: 8px 0 0; }
-    .fp-assist-status:empty { margin: 0; }
-    @media (max-width: 540px) {
-      .fp-assist :is(#fp-google, .fp-restore) { width: 100%; }
-    }
+    .fp-heading { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:.45rem; }
+    .contact-role .fp-heading h3 { margin:0; }
+    .fp-remember { display:flex; align-items:center; gap:6px; min-height:44px; cursor:pointer; font-size:.78rem; }
+    .fp-remember input { flex:none; width:15px; height:15px; margin:0; accent-color:var(--navy); }
+    .fp-saved-actions { margin-bottom:.55rem; text-align:right; }
+    .fp-restore { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:44px; background:#edf3fa; border-color:#b5c6db; }
+    .fp-restore svg { width:18px; height:18px; }
+    .fp-saved-actions #fp-forget { padding-inline:4px; border:0; background:none; text-decoration:underline; font-size:.8rem; }
+    .fp-assist-status { margin:0 0 .45rem; }
+    .fp-assist-status:empty { margin:0; }
+    .form-loading { display:grid; justify-items:center; padding:24px 0; }
+    .form-loading-spinner { width:22px; height:22px; border:2px solid #d7e3f0; border-top-color:#346fae; border-radius:50%; animation:form-spin .8s linear infinite; }
+    @keyframes form-spin { to { transform:rotate(1turn); } }
+    @media (prefers-reduced-motion: reduce) { .form-loading-spinner { animation:none; } }
     @media (min-width: 721px) {
       .contact-group { grid-template-columns:repeat(2,minmax(0,1fr)); }
       .contact-group .split-fields { column-gap:.9rem; }
@@ -472,29 +470,29 @@
 <body>
   <header><h1><img class="form-logo" alt="" width="36" height="36" src="data:image/png;base64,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">相続対策チーム 相談フォーム</h1></header>
   <main id="intake-main">
+    <div id="form-loading" class="form-loading" role="status">
+      <span class="form-loading-spinner" aria-hidden="true"></span>
+      <span class="visually-hidden">読み込み中</span>
+    </div>
     <form id="intake-form" autocomplete="off" novalidate hidden>
       <p class="intro">わかる範囲で入力・送信してください。内容確認後、相続対策チームよりご連絡差し上げます。</p>
       <p class="required-key"><span class="required" aria-hidden="true">※</span> 必須項目</p>
       <fieldset id="form-fields" aria-label="ご相談の内容">
         <section class="contact-fields" aria-label="担当FP・関係者">
           <div class="contact-role" role="group" aria-labelledby="contact-fp-title">
-            <h3 id="contact-fp-title">担当FP</h3>
-            <div class="fp-assist">
-              <div class="fp-assist-actions">
-                <button type="button" id="fp-google" class="primary" hidden>Googleで本人確認</button>
-                <button type="button" id="fp-restore" class="fp-restore" hidden>
-                  <svg class="fp-restore-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M4 4v6h6M4.5 10a8 8 0 1 1 .7 6"/>
-                  </svg>前回の情報を入力
-                </button>
-              </div>
-              <div class="fp-assist-memory">
-                <label><input type="checkbox" id="fp-remember" aria-describedby="fp-remember-note">この端末で次回も使う</label>
-                <button type="button" id="fp-forget" hidden>保存を削除</button>
-              </div>
-              <p class="help fp-assist-note" id="fp-remember-note">送信後に担当FPの情報だけを保存します。</p>
-              <p id="fp-assist-status" class="fp-assist-status" role="status"></p>
+            <div class="fp-heading">
+              <h3 id="contact-fp-title">担当FP</h3>
+              <label class="fp-remember"><input type="checkbox" id="fp-remember">この端末で次回も使う</label>
             </div>
+            <div id="fp-saved-actions" class="fp-saved-actions" hidden>
+              <button type="button" id="fp-restore" class="fp-restore">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 4v6h6M4.5 10a8 8 0 1 1 .7 6"/>
+                </svg>前回の情報を入力
+              </button>
+              <button type="button" id="fp-forget">保存を削除</button>
+            </div>
+            <p id="fp-assist-status" class="fp-assist-status" role="status"></p>
             <div id="contacts-fp" class="contact-group"></div>
             <div class="question fp-office">
               <label for="fp-office">所属事務所<span class="required" aria-label="必須">※</span></label>
@@ -721,7 +719,7 @@
       </div>
     </section>
     <section class="feedback" aria-label="送信状況">
-      <p id="intake-progress-text" role="status">読み込み中</p>
+      <p id="intake-progress-text" role="status"></p>
       <progress id="intake-progress" aria-labelledby="intake-progress-text" hidden></progress>
       <p id="intake-error" class="error" role="alert" hidden></p>
       <p id="retry-help" hidden>このページを閉じずに「もう一度送る」を押してください。</p>
@@ -730,7 +728,7 @@
     <section id="result" tabindex="-1" hidden>
       <h2>送信しました。</h2>
       <p>内容確認後、相続対策チームよりご連絡差し上げます。</p>
-      <p id="fp-save-note" hidden>この端末に担当FP情報を保存できませんでした。</p>
+      <p id="fp-save-note" hidden>この端末に関係者の情報を保存できませんでした。</p>
     </section>
     <footer id="form-contact" class="help-contact" aria-label="連絡先" hidden>
       <strong>【相続対策チーム】</strong>
@@ -769,13 +767,12 @@
     const progress = element('intake-progress');
     const progressText = element('intake-progress-text');
     const attachments = [];
-    const fpControls = {};
+    const savedContactControls = { fp:{}, main:{}, introducer:{} };
     const formNotices = new Map();
     const noticeMessages = {
       'intake-error':'フォームの処理を完了できませんでした。画面の案内を確認してください。',
       'materials-error':'資料を確認してください。',
       'family-error':'家系図の入力または資料を確認してください。',
-      'fp-auth':'本人確認ができませんでした。担当FPは手入力できます。',
     };
     let currentFormNotice;
     function renderFormNotice() {
@@ -1507,8 +1504,9 @@
       }
       wrapper.append(error);
       const group = question.displayGroup ? element('contacts-' + question.displayGroup) : null;
-      if (question.column === '担当FPの電話') fpControls.phone = controls[0];
-      if (question.column === '担当FPのメール') fpControls.email = controls[0];
+      const savedContact = savedContactControls[question.displayGroup];
+      if (savedContact && controls[0]?.type === 'tel') savedContact.phone = controls[0];
+      if (question.column === '担当FPのメール') savedContactControls.fp.email = controls[0];
       const parent = isConsultation ? element('consultation-question') : group || element('questions');
       parent.append(wrapper);
       if (group && controls[0].type === 'tel') wrapper.classList.add('contact-phone');
@@ -1597,7 +1595,9 @@
       wrapper.append(row,error);
       wrapper.prepend(legend);
       element('contacts-' + question.displayGroup).append(wrapper);
-      if (question.column === '担当FP') Object.assign(fpControls,{surname,given});
+      if (savedContactControls[question.displayGroup]) {
+        Object.assign(savedContactControls[question.displayGroup],{surname,given});
+      }
       const questionControl = {
         focus: () => [surname,given].find(input => input.getAttribute('aria-invalid') === 'true')?.focus(),
         read() {
@@ -1645,6 +1645,7 @@
       wrapper.append(label,input,error);
       element('contacts-' + group).append(wrapper);
       relatedEmails[group] = {input,error};
+      savedContactControls[group].email = input;
     }
 
     function readContactEmails() {
@@ -2818,139 +2819,114 @@
     }
 
     const fpStorageKey = 'souzoku-intake:fp-profile:v1';
-    const fpPublicOrigin = 'https://souzoku-team.github.io';
-    const fpAuthOrigin = 'https://souzoku.flow-state.jp';
+    const contactsStorageKey = 'souzoku-intake:contacts:v2';
 
-    function cleanFPProfile(value) {
+    function cleanSavedContact(value, includesOffice = false) {
       if (!value || typeof value !== 'object') return null;
-      const profile = {};
-      const limits = { surname:49, given:49, phone:50, email:254, office:100 };
+      const limits = { surname:49, given:49, phone:50, email:254 };
+      if (includesOffice) limits.office = 100;
+      const contact = {};
       for (const [key,limit] of Object.entries(limits)) {
         const field = value[key] ?? '';
         if (typeof field !== 'string' || /[\x00-\x1f\x7f\u2028\u2029]/.test(field)) return null;
-        profile[key] = field.trim();
-        if (profile[key].length > limit) return null;
+        contact[key] = field.trim();
+        if (contact[key].length > limit) return null;
       }
-      if (!profile.surname || !profile.given ||
-          [profile.surname,profile.given].some(part => /\s/.test(part)) ||
-          profile.surname.length + profile.given.length > 49) return null;
-      if (profile.phone && !validContactPhone(profile.phone)) return null;
-      if (profile.email && !/^[^\s@]+@[^\s@]+$/.test(profile.email)) return null;
-      return profile;
+      if (!contact.surname || !contact.given ||
+          [contact.surname,contact.given].some(part => part.includes('　')) ||
+          contact.surname.length + contact.given.length > 49) return null;
+      if (contact.phone && !validContactPhone(contact.phone)) return null;
+      if (contact.email && !/^[^\s@]+@[^\s@]+$/.test(contact.email)) return null;
+      return contact;
     }
 
-    function readSavedFPProfile() {
-      try { return cleanFPProfile(JSON.parse(localStorage.getItem(fpStorageKey))); }
+    function cleanSavedContacts(value) {
+      const contacts = {};
+      for (const group of Object.keys(savedContactControls)) {
+        const contact = cleanSavedContact(value?.[group],group === 'fp');
+        if (!contact) return null;
+        contacts[group] = contact;
+      }
+      return contacts;
+    }
+
+    function readStoredJSON(key) {
+      try { return JSON.parse(localStorage.getItem(key)); }
       catch { return null; }
     }
 
-    function refreshSavedFPButtons() {
-      const unavailable = !readSavedFPProfile();
-      element('fp-restore').hidden = unavailable;
-      element('fp-forget').hidden = unavailable;
+    function readSavedContacts() {
+      const contacts = cleanSavedContacts(readStoredJSON(contactsStorageKey));
+      if (contacts) return contacts;
+      const legacy = cleanSavedContact(readStoredJSON(fpStorageKey),true);
+      return legacy ? { fp:legacy } : null;
     }
 
-    function rememberFPOnSuccess() {
+    function refreshSavedContacts() {
+      element('fp-saved-actions').hidden = !readSavedContacts();
+    }
+
+    function rememberContactsOnSuccess() {
       if (!element('fp-remember').checked) return;
+      const contacts = {};
+      for (const [group,controls] of Object.entries(savedContactControls)) {
+        contacts[group] = Object.fromEntries(Object.entries(controls).map(([key,input]) => [key,input.value]));
+      }
       const select = element('fp-office');
-      const profile = cleanFPProfile({
-        surname:fpControls.surname.value, given:fpControls.given.value,
-        phone:fpControls.phone.value, email:fpControls.email.value,
-        office:select.value === 'その他' ? element('fp-office-other').value : select.value
-      });
-      if (!profile) return;
-      try { localStorage.setItem(fpStorageKey,JSON.stringify(profile)); }
-      catch { element('fp-save-note').hidden = false; }
+      contacts.fp.office = select.value === 'その他' ? element('fp-office-other').value : select.value;
+      const clean = cleanSavedContacts(contacts);
+      try {
+        if (!clean) throw new Error();
+        localStorage.setItem(contactsStorageKey,JSON.stringify(clean));
+        localStorage.removeItem(fpStorageKey);
+      } catch { element('fp-save-note').hidden = false; }
     }
 
-    function fillFPProfile(profile) {
-      for (const [key,input] of Object.entries(fpControls)) input.value = profile[key];
+    function fillSavedContacts(contacts) {
+      for (const [group,contact] of Object.entries(contacts)) {
+        for (const [key,input] of Object.entries(savedContactControls[group])) {
+          input.value = contact[key];
+          input.dispatchEvent(new Event('input',{ bubbles:true }));
+        }
+      }
+      const office = contacts.fp.office;
       const select = element('fp-office');
-      const knownOffice = [...select.options].some(option => option.value === profile.office);
-      select.value = knownOffice ? profile.office : 'その他';
-      element('fp-office-other').value = select.value === 'その他' ? profile.office : '';
+      const knownOffice = [...select.options].some(option => option.value === office);
+      select.value = knownOffice ? office : 'その他';
+      element('fp-office-other').value = select.value === 'その他' ? office : '';
       syncFPOffice();
-      for (const input of Object.values(fpControls)) input.dispatchEvent(new Event('input',{ bubbles:true }));
     }
 
     function initializeFPAssist() {
       const remember = element('fp-remember');
       const status = element('fp-assist-status');
-      remember.checked = Boolean(readSavedFPProfile());
-      refreshSavedFPButtons();
+      remember.checked = false;
+      refreshSavedContacts();
       function forget() {
         try {
+          localStorage.removeItem(contactsStorageKey);
           localStorage.removeItem(fpStorageKey);
           remember.checked = false;
           const deleteFocused = document.activeElement === element('fp-forget');
-          refreshSavedFPButtons();
+          refreshSavedContacts();
           if (deleteFocused) remember.focus();
           status.textContent = 'この端末の保存を削除しました。';
         } catch {
           status.textContent = 'この端末の保存を削除できませんでした。';
         }
       }
-      remember.addEventListener('change',() => { if (!remember.checked && readSavedFPProfile()) forget(); });
+      remember.addEventListener('change',() => { if (!remember.checked && readSavedContacts()) forget(); });
       element('fp-forget').addEventListener('click',forget);
       element('fp-restore').addEventListener('click',() => {
-        const saved = readSavedFPProfile();
+        const saved = readSavedContacts();
         if (saved) {
-          fillFPProfile(saved);
-          status.textContent = '前回の担当FP情報を入力しました。';
+          fillSavedContacts(saved);
+          status.textContent = '前回の情報を入力しました。';
         } else {
-          refreshSavedFPButtons();
+          refreshSavedContacts();
           status.textContent = 'この端末に保存された情報はありません。';
         }
       });
-      if (location.origin !== fpPublicOrigin) return;
-      element('fp-google').hidden = false;
-      element('fp-google').addEventListener('click',openFPGoogle);
-    }
-
-    function openFPGoogle() {
-      const button = element('fp-google');
-      const status = element('fp-assist-status');
-      const manual = '確認できませんでした。担当FPの情報は手入力できます。';
-      updateFormNotice('fp-auth',false);
-      const nonce = crypto.randomUUID();
-      let popup;
-      try { popup = window.open(fpAuthOrigin + '/fp-auth.html#' + nonce,'_blank'); }
-      catch { /* The browser may block the authorization window. */ }
-      if (!popup) {
-        status.textContent = '本人確認の画面を開けませんでした。担当FPの情報は手入力できます。';
-        updateFormNotice('fp-auth',true);
-        return;
-      }
-      button.disabled = true;
-      status.textContent = '別の画面でGoogleの本人確認を行ってください。';
-      const started = Date.now();
-      const timer = setInterval(() => {
-        if (popup.closed || Date.now() - started > 5 * 60 * 1000) finish(manual);
-      },750);
-      window.addEventListener('message',receive);
-      function finish(message) {
-        clearInterval(timer);
-        window.removeEventListener('message',receive);
-        popup.close();
-        button.disabled = false;
-        status.textContent = message;
-        updateFormNotice('fp-auth',message === manual);
-      }
-      function receive(event) {
-        if (event.origin !== fpAuthOrigin || event.source !== popup || event.data?.nonce !== nonce) return;
-        if (event.data.type === 'fp-auth-ready') {
-          popup.postMessage({ type:'fp-auth-begin',nonce },fpAuthOrigin);
-          return;
-        }
-        if (event.data.type !== 'fp-auth-result') return;
-        const profile = cleanFPProfile(event.data.profile);
-        if (!profile || form.hidden) {
-          finish(manual);
-          return;
-        }
-        fillFPProfile(profile);
-        finish('担当FPの登録情報を入力しました。');
-      }
     }
 
     function appendFPOffice(consultation, office) {
@@ -3120,7 +3096,7 @@
     }
 
     function complete() {
-      rememberFPOnSuccess();
+      rememberContactsOnSuccess();
       submitted = true;
       form.hidden = true;
       review.hidden = true;
@@ -3303,7 +3279,7 @@
       } catch {
         showError('intake-error', 'ただいまフォームを利用できません。時間をおいて再読み込みしてください。', true);
       } finally {
-        progressText.textContent = '';
+        element('form-loading').hidden = true;
       }
     }
 
