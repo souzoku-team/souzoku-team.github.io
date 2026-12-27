@@ -202,6 +202,19 @@
     @media (hover:hover) { .picker-buttons > button:not(:disabled):hover { background:#dce7f3; } }
     .split-fields, .mode-switch, .address-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
     .split-name { grid-column:1/-1; }
+    .split-name legend { margin-bottom: .3rem; }
+    .form-notice {
+      position: fixed; z-index: 4; inset-inline-end: max(12px, env(safe-area-inset-right));
+      bottom: calc(16px + env(safe-area-inset-bottom)); width: min(340px, calc(100% - 24px));
+      display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 12px;
+      background: #fff; border: 1px solid #b5c6db; border-inline-start: 3px solid #a82022;
+      box-shadow: 0 3px 10px #15283d24; border-radius: 6px;
+    }
+    .form-notice p { margin: 0; flex: 1; font-size: .9rem; }
+    .form-notice button { min-width: 44px; min-height: 44px; padding: 0; border: 0; }
+    @media (max-width: 720px) {
+      .form-notice { bottom: calc(70px + env(safe-area-inset-bottom)); }
+    }
     .person-field > .field-label { display:block; }
     .person-field :is(input,select) { font-size:16px; }
     .mode-switch { gap:0; margin:10px 0 14px; background:#e9eff6; border-radius:8px; }
@@ -465,7 +478,7 @@
       <fieldset id="form-fields" aria-label="ご相談の内容">
         <section class="contact-fields" aria-label="担当FP・関係者">
           <div class="contact-role" role="group" aria-labelledby="contact-fp-title">
-            <h3 id="contact-fp-title">担当FP<span class="required" aria-label="氏名必須">※</span></h3>
+            <h3 id="contact-fp-title">担当FP</h3>
             <div class="fp-assist">
               <div class="fp-assist-actions">
                 <button type="button" id="fp-google" class="primary" hidden>Googleで本人確認</button>
@@ -504,11 +517,11 @@
             </div>
           </div>
           <div class="contact-role" role="group" aria-labelledby="contact-main-title">
-            <h3 id="contact-main-title">メインサポート<span class="required" aria-label="氏名必須">※</span></h3>
+            <h3 id="contact-main-title">メインサポート</h3>
             <div id="contacts-main" class="contact-group"></div>
           </div>
           <div class="contact-role" role="group" aria-labelledby="contact-introducer-title">
-            <h3 id="contact-introducer-title">紹介者<span class="required" aria-label="氏名必須">※</span></h3>
+            <h3 id="contact-introducer-title">紹介者</h3>
             <div id="contacts-introducer" class="contact-group"></div>
           </div>
         </section>
@@ -726,6 +739,10 @@
       <a href="mailto:sunamitsu98@gmail.com">sunamitsu98@gmail.com</a>
     </footer>
   </main>
+  <aside id="form-notice" class="form-notice" hidden>
+    <p id="form-notice-message" role="status"></p>
+    <button type="button" id="form-notice-close" aria-label="お知らせを閉じる">×</button>
+  </aside>
   <dialog id="age-dialog" class="family-dialog age-dialog" aria-labelledby="age-dialog-title">
     <div class="age-dialog-titlebar">
       <h2 id="age-dialog-title">年齢</h2>
@@ -753,6 +770,29 @@
     const progressText = element('intake-progress-text');
     const attachments = [];
     const fpControls = {};
+    const formNotices = new Map();
+    const noticeMessages = {
+      'intake-error':'フォームの処理を完了できませんでした。画面の案内を確認してください。',
+      'materials-error':'資料を確認してください。',
+      'family-error':'家系図の入力または資料を確認してください。',
+      'fp-auth':'本人確認ができませんでした。担当FPは手入力できます。',
+    };
+    let currentFormNotice;
+    function renderFormNotice() {
+      currentFormNotice = [...formNotices].reverse().find(([,notice]) => !notice.closed)?.[0];
+      element('form-notice').hidden = !currentFormNotice;
+      element('form-notice-message').textContent = noticeMessages[currentFormNotice] || '';
+    }
+    function updateFormNotice(id, active) {
+      if (!active) formNotices.delete(id);
+      else if (!formNotices.has(id)) formNotices.set(id,{closed:false});
+      renderFormNotice();
+    }
+    element('form-notice-close').addEventListener('click',() => {
+      const active = formNotices.get(currentFormNotice);
+      if (active) active.closed = true;
+      renderFormNotice();
+    });
     function validContactPhone(value) {
       const phone = String(value).normalize('NFKC').trim().replace(/[‐‑‒–—―−ー]/g, '-');
       const digits = phone.replace(/\D/g, '').length;
@@ -779,6 +819,7 @@
       target.hidden = !message;
       target.textContent = message;
       if (['intake-error','materials-error','family-error'].includes(id)) {
+        updateFormNotice(id,Boolean(message));
         target.dataset.contactNeeded = String(Boolean(message && contactNeeded));
         refreshErrorContact();
       }
@@ -1534,7 +1575,10 @@
 
     function renderSplitName(question, index) {
       const wrapper = node('fieldset','','question split-name');
-      wrapper.setAttribute('aria-label','氏名（必須）');
+      const legend = node('legend','氏名');
+      const required = node('span','※','required');
+      required.setAttribute('aria-label','必須');
+      legend.append(required);
       const row = node('div','','split-fields');
       const error = node('p','','error');
       error.id = 'split-error-' + index;
@@ -1551,6 +1595,7 @@
         return input;
       });
       wrapper.append(row,error);
+      wrapper.prepend(legend);
       element('contacts-' + question.displayGroup).append(wrapper);
       if (question.column === '担当FP') Object.assign(fpControls,{surname,given});
       const questionControl = {
@@ -2866,12 +2911,14 @@
       const button = element('fp-google');
       const status = element('fp-assist-status');
       const manual = '確認できませんでした。担当FPの情報は手入力できます。';
+      updateFormNotice('fp-auth',false);
       const nonce = crypto.randomUUID();
       let popup;
       try { popup = window.open(fpAuthOrigin + '/fp-auth.html#' + nonce,'_blank'); }
       catch { /* The browser may block the authorization window. */ }
       if (!popup) {
         status.textContent = '本人確認の画面を開けませんでした。担当FPの情報は手入力できます。';
+        updateFormNotice('fp-auth',true);
         return;
       }
       button.disabled = true;
@@ -2887,6 +2934,7 @@
         popup.close();
         button.disabled = false;
         status.textContent = message;
+        updateFormNotice('fp-auth',message === manual);
       }
       function receive(event) {
         if (event.origin !== fpAuthOrigin || event.source !== popup || event.data?.nonce !== nonce) return;
