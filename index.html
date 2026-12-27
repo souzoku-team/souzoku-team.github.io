@@ -148,6 +148,22 @@
     .contact-group .question > label { white-space:nowrap; }
     .fp-office.question { margin: .65rem 0 0; }
     .fp-office-other { margin-top: .55rem; }
+    .fp-assist { margin: 0 0 14px; padding-bottom: 12px; border-bottom: 1px solid #e1e7ef; }
+    .fp-assist-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
+    .fp-assist button { min-height: 48px; max-width: 100%; }
+    .fp-assist-note { margin: 0; }
+    .fp-assist-memory { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin-top: 8px; }
+    .fp-assist-memory label { display: flex; align-items: center; min-height: 48px; gap: 8px; cursor: pointer; }
+    .fp-assist-memory input { flex: none; width: 20px; height: 20px; margin: 0; }
+    .fp-assist :is(#fp-google, .fp-restore) { width: 220px; min-width: 0; }
+    .fp-assist #fp-forget { min-height: 44px; padding-inline: 4px; border: 0; background: none; text-decoration: underline; }
+    .fp-restore { position: relative; padding-inline: 36px; text-align: center; }
+    .fp-restore-icon { position: absolute; inset-inline-start: 12px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; }
+    .fp-assist-status { margin: 8px 0 0; }
+    .fp-assist-status:empty { margin: 0; }
+    @media (max-width: 540px) {
+      .fp-assist :is(#fp-google, .fp-restore) { width: 100%; }
+    }
     @media (min-width: 721px) {
       .contact-group { grid-template-columns:repeat(2,minmax(0,1fr)); }
       .contact-group .split-fields { column-gap:.9rem; }
@@ -450,6 +466,22 @@
         <section class="contact-fields" aria-label="担当FP・関係者">
           <div class="contact-role" role="group" aria-labelledby="contact-fp-title">
             <h3 id="contact-fp-title">担当FP<span class="required" aria-label="氏名必須">※</span></h3>
+            <div class="fp-assist">
+              <div class="fp-assist-actions">
+                <button type="button" id="fp-google" class="primary" hidden>Googleで本人確認</button>
+                <button type="button" id="fp-restore" class="fp-restore" hidden>
+                  <svg class="fp-restore-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 4v6h6M4.5 10a8 8 0 1 1 .7 6"/>
+                  </svg>前回の情報を入力
+                </button>
+              </div>
+              <div class="fp-assist-memory">
+                <label><input type="checkbox" id="fp-remember" aria-describedby="fp-remember-note">この端末で次回も使う</label>
+                <button type="button" id="fp-forget" hidden>保存を削除</button>
+              </div>
+              <p class="help fp-assist-note" id="fp-remember-note">送信後に担当FPの情報だけを保存します。</p>
+              <p id="fp-assist-status" class="fp-assist-status" role="status"></p>
+            </div>
             <div id="contacts-fp" class="contact-group"></div>
             <div class="question fp-office">
               <label for="fp-office">所属事務所<span class="required" aria-label="必須">※</span></label>
@@ -685,6 +717,7 @@
     <section id="result" tabindex="-1" hidden>
       <h2>送信しました。</h2>
       <p>内容確認後、相続対策チームよりご連絡差し上げます。</p>
+      <p id="fp-save-note" hidden>この端末に担当FP情報を保存できませんでした。</p>
     </section>
     <footer id="form-contact" class="help-contact" aria-label="連絡先" hidden>
       <strong>【相続対策チーム】</strong>
@@ -719,6 +752,7 @@
     const progress = element('intake-progress');
     const progressText = element('intake-progress-text');
     const attachments = [];
+    const fpControls = {};
     function validContactPhone(value) {
       const phone = String(value).normalize('NFKC').trim().replace(/[‐‑‒–—―−ー]/g, '-');
       const digits = phone.replace(/\D/g, '').length;
@@ -1432,6 +1466,8 @@
       }
       wrapper.append(error);
       const group = question.displayGroup ? element('contacts-' + question.displayGroup) : null;
+      if (question.column === '担当FPの電話') fpControls.phone = controls[0];
+      if (question.column === '担当FPのメール') fpControls.email = controls[0];
       const parent = isConsultation ? element('consultation-question') : group || element('questions');
       parent.append(wrapper);
       if (group && controls[0].type === 'tel') wrapper.classList.add('contact-phone');
@@ -1516,6 +1552,7 @@
       });
       wrapper.append(row,error);
       element('contacts-' + question.displayGroup).append(wrapper);
+      if (question.column === '担当FP') Object.assign(fpControls,{surname,given});
       const questionControl = {
         focus: () => [surname,given].find(input => input.getAttribute('aria-invalid') === 'true')?.focus(),
         read() {
@@ -2735,6 +2772,139 @@
       }
     }
 
+    const fpStorageKey = 'souzoku-intake:fp-profile:v1';
+    const fpPublicOrigin = 'https://souzoku-team.github.io';
+    const fpAuthOrigin = 'https://souzoku.flow-state.jp';
+
+    function cleanFPProfile(value) {
+      if (!value || typeof value !== 'object') return null;
+      const profile = {};
+      const limits = { surname:49, given:49, phone:50, email:254, office:100 };
+      for (const [key,limit] of Object.entries(limits)) {
+        const field = value[key] ?? '';
+        if (typeof field !== 'string' || /[\x00-\x1f\x7f\u2028\u2029]/.test(field)) return null;
+        profile[key] = field.trim();
+        if (profile[key].length > limit) return null;
+      }
+      if (!profile.surname || !profile.given ||
+          [profile.surname,profile.given].some(part => /\s/.test(part)) ||
+          profile.surname.length + profile.given.length > 49) return null;
+      if (profile.phone && !validContactPhone(profile.phone)) return null;
+      if (profile.email && !/^[^\s@]+@[^\s@]+$/.test(profile.email)) return null;
+      return profile;
+    }
+
+    function readSavedFPProfile() {
+      try { return cleanFPProfile(JSON.parse(localStorage.getItem(fpStorageKey))); }
+      catch { return null; }
+    }
+
+    function refreshSavedFPButtons() {
+      const unavailable = !readSavedFPProfile();
+      element('fp-restore').hidden = unavailable;
+      element('fp-forget').hidden = unavailable;
+    }
+
+    function rememberFPOnSuccess() {
+      if (!element('fp-remember').checked) return;
+      const select = element('fp-office');
+      const profile = cleanFPProfile({
+        surname:fpControls.surname.value, given:fpControls.given.value,
+        phone:fpControls.phone.value, email:fpControls.email.value,
+        office:select.value === 'その他' ? element('fp-office-other').value : select.value
+      });
+      if (!profile) return;
+      try { localStorage.setItem(fpStorageKey,JSON.stringify(profile)); }
+      catch { element('fp-save-note').hidden = false; }
+    }
+
+    function fillFPProfile(profile) {
+      for (const [key,input] of Object.entries(fpControls)) input.value = profile[key];
+      const select = element('fp-office');
+      const knownOffice = [...select.options].some(option => option.value === profile.office);
+      select.value = knownOffice ? profile.office : 'その他';
+      element('fp-office-other').value = select.value === 'その他' ? profile.office : '';
+      syncFPOffice();
+      for (const input of Object.values(fpControls)) input.dispatchEvent(new Event('input',{ bubbles:true }));
+    }
+
+    function initializeFPAssist() {
+      const remember = element('fp-remember');
+      const status = element('fp-assist-status');
+      remember.checked = Boolean(readSavedFPProfile());
+      refreshSavedFPButtons();
+      function forget() {
+        try {
+          localStorage.removeItem(fpStorageKey);
+          remember.checked = false;
+          const deleteFocused = document.activeElement === element('fp-forget');
+          refreshSavedFPButtons();
+          if (deleteFocused) remember.focus();
+          status.textContent = 'この端末の保存を削除しました。';
+        } catch {
+          status.textContent = 'この端末の保存を削除できませんでした。';
+        }
+      }
+      remember.addEventListener('change',() => { if (!remember.checked && readSavedFPProfile()) forget(); });
+      element('fp-forget').addEventListener('click',forget);
+      element('fp-restore').addEventListener('click',() => {
+        const saved = readSavedFPProfile();
+        if (saved) {
+          fillFPProfile(saved);
+          status.textContent = '前回の担当FP情報を入力しました。';
+        } else {
+          refreshSavedFPButtons();
+          status.textContent = 'この端末に保存された情報はありません。';
+        }
+      });
+      if (location.origin !== fpPublicOrigin) return;
+      element('fp-google').hidden = false;
+      element('fp-google').addEventListener('click',openFPGoogle);
+    }
+
+    function openFPGoogle() {
+      const button = element('fp-google');
+      const status = element('fp-assist-status');
+      const manual = '確認できませんでした。担当FPの情報は手入力できます。';
+      const nonce = crypto.randomUUID();
+      let popup;
+      try { popup = window.open(fpAuthOrigin + '/fp-auth.html#' + nonce,'_blank'); }
+      catch { /* The browser may block the authorization window. */ }
+      if (!popup) {
+        status.textContent = '本人確認の画面を開けませんでした。担当FPの情報は手入力できます。';
+        return;
+      }
+      button.disabled = true;
+      status.textContent = '別の画面でGoogleの本人確認を行ってください。';
+      const started = Date.now();
+      const timer = setInterval(() => {
+        if (popup.closed || Date.now() - started > 5 * 60 * 1000) finish(manual);
+      },750);
+      window.addEventListener('message',receive);
+      function finish(message) {
+        clearInterval(timer);
+        window.removeEventListener('message',receive);
+        popup.close();
+        button.disabled = false;
+        status.textContent = message;
+      }
+      function receive(event) {
+        if (event.origin !== fpAuthOrigin || event.source !== popup || event.data?.nonce !== nonce) return;
+        if (event.data.type === 'fp-auth-ready') {
+          popup.postMessage({ type:'fp-auth-begin',nonce },fpAuthOrigin);
+          return;
+        }
+        if (event.data.type !== 'fp-auth-result') return;
+        const profile = cleanFPProfile(event.data.profile);
+        if (!profile || form.hidden) {
+          finish(manual);
+          return;
+        }
+        fillFPProfile(profile);
+        finish('担当FPの登録情報を入力しました。');
+      }
+    }
+
     function appendFPOffice(consultation, office) {
       return office ? consultation + '\n\n【担当FPの所属事務所】' + office : consultation;
     }
@@ -2902,6 +3072,7 @@
     }
 
     function complete() {
+      rememberFPOnSuccess();
       submitted = true;
       form.hidden = true;
       review.hidden = true;
@@ -3037,6 +3208,7 @@
         element('fp-office-other').setAttribute('aria-invalid','true');
         showError('fp-office-error','事務所名は1行で入力してください。');
       });
+      initializeFPAssist();
       const sharing = element('sharing-consent');
       sharing.addEventListener('change', () => {
         if (sharing.checked) sharing.removeAttribute('aria-invalid');
