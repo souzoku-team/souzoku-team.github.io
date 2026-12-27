@@ -452,9 +452,9 @@
             <h3 id="contact-fp-title">担当FP<span class="required" aria-label="氏名必須">※</span></h3>
             <div id="contacts-fp" class="contact-group"></div>
             <div class="question fp-office">
-              <label for="fp-office">所属事務所<span class="optional">（任意）</span></label>
+              <label for="fp-office">所属事務所<span class="required" aria-label="必須">※</span></label>
               <span class="select-field">
-                <select id="fp-office" aria-describedby="fp-office-error">
+                <select id="fp-office" required aria-describedby="fp-office-error">
                   <option value="">選択</option>
                   <option>札幌</option><option>東京</option><option>上野</option><option>神奈川</option>
                   <option>湘南</option><option>富山</option><option>静岡西</option><option>豊橋</option>
@@ -2745,7 +2745,8 @@
       const custom = select.value === 'その他';
       const office = custom ? other.value.trim() : select.value;
       let message = '';
-      if (custom && !office) message = '事務所名を入力してください。';
+      if (!select.value) message = '所属事務所を選択してください。';
+      else if (custom && !office) message = '事務所名を入力してください。';
       else if (custom && /[\r\n\u2028\u2029]/.test(other.value)) message = '事務所名は1行で入力してください。';
       else if (office && appendFPOffice(consultation,office).length > limit) {
         message = 'ご相談内容と所属事務所を合わせて' + limit + '文字以内で入力してください。';
