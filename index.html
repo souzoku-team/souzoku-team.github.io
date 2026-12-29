@@ -657,7 +657,7 @@
               </div>
             </div>
           </section>
-            <input id="family-picker" type="file" multiple accept="image/*,.pdf" hidden>
+            <input id="family-picker" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.heic,.heif,.pdf" hidden>
             <input id="family-camera" type="file" accept="image/*" capture="environment" hidden>
             <p class="help" id="family-file-help">対象者を起点にし、相続人候補の氏名が読み取れる家系図をご用意ください。</p>
             <div class="picker-buttons">
@@ -689,7 +689,7 @@
           <h2 id="materials-title">その他の資料（任意）</h2>
           <p class="help">プランニング表と収支表があれば添付してください。固定資産税明細や生命保険証券なども追加できます。</p>
           <p class="help">写真・PDF・Excel・Word に対応しています。</p>
-          <input id="materials-picker" type="file" multiple accept="image/*,.pdf,.xls,.xlsx,.doc,.docx,.csv" hidden>
+          <input id="materials-picker" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.heic,.heif,.pdf,.xlsx,.docx" hidden>
           <input id="camera-picker" type="file" accept="image/*" capture="environment" hidden>
           <div class="picker-buttons">
             <button id="choose-materials" type="button">資料選択</button>
@@ -2677,8 +2677,12 @@
       }
     }
 
+    const importableExtensions = new Set(['jpg','jpeg','png','webp','heic','heif','pdf','xlsx','docx']);
     async function prepareFile(file) {
       const ext = /\.([a-z0-9]+)$/i.exec(file.name)?.[1].toLowerCase();
+      if (!importableExtensions.has(ext)) {
+        throw new Error('この形式は取り込めません。PDFやJPEGなどに変換してから選んでください。');
+      }
       const types = Object.prototype.hasOwnProperty.call(config.fileTypes, ext) && config.fileTypes[ext];
       if (!types || file.name.length > 255 || !file.size ||
           (file.type && file.type !== 'application/octet-stream' && !types.includes(file.type))) {
@@ -3011,6 +3015,9 @@
         ['判明分の小計',mode === 'breakdown' && subtotal !== null ? reviewMoney(subtotal) : ''],
         ['おおまかな総額',total === null && !totalUnknown ? '' : reviewMoney(total)],
       ];
+      if (mode === 'breakdown' && !totalUnknown && manualTotal !== null && subtotal !== null && manualTotal < subtotal) {
+        rows.push(['要確認','入力した総額が、判明分の小計より少なくなっています。']);
+      }
       if (payload.assetsPartial && mode === 'breakdown') rows.push(['不明分','金額が不明な財産があります。']);
       for (const item of items) {
         const label = item.type === '生命保険' ? '死亡保険金' : item.type === '借入' ? '借入（合計の対象外）' : item.type;
